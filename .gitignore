@@ -4,6 +4,7 @@ data/images/
 scores.csv
 outputs/
 *.png
+!data/manuscript/physical/objects/*.png
 !docs/*.png
 # python
 __pycache__/

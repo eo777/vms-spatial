@@ -10,6 +10,27 @@ from vmsspatial import physical as ph, physical_build as builder
 from vmsspatial import page_edges, cut_profiles
 
 
+def test_git_release_tracks_registered_masks_and_catches_omissions(tmp_path):
+    import shutil
+    import subprocess
+    from pathlib import Path
+    from publish import publish
+    if not shutil.which('git'):
+        pytest.skip('The publishing check requires Git')
+    subprocess.run(['git', 'init', '-q', str(tmp_path)], check=True)
+    subprocess.run(['git', '-C', str(tmp_path), 'config', 'core.longpaths', 'true'], check=True)
+    shutil.copyfile(Path(__file__).resolve().parents[1]/'.gitignore', tmp_path/'.gitignore')
+    mask = 'data/manuscript/physical/objects/' + '0'*64 + '.png'
+    ph.write_atomic(tmp_path/mask, b'release fixture')
+    ph.write_atomic(tmp_path/'private.png', b'ignored fixture')
+    manifest = tmp_path/publish.MANIFEST
+    manifest.write_text(json.dumps({'files': {mask: 'fixture'}}))
+    publish.stage_release(tmp_path)
+    manifest.write_text(json.dumps({'files': {'private.png': 'fixture'}}))
+    with pytest.raises(publish.PublishError, match='Git omitted'):
+        publish.stage_release(tmp_path)
+
+
 def test_released_evidence_and_frames():
     data = ph.load()
     assert (len(data.index['captures']), len(data.index['mask_paths']), len(data.index['surfaces'])) == (204, 738, 59)

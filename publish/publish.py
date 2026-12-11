@@ -154,10 +154,19 @@ def run_tests(staged):
     print('Viewer tests: pass')
 
 
+def stage_release(site_dir):
+    git(site_dir, 'add', '-A')
+    tracked = set(git(site_dir, 'ls-files', '--cached', '-z').stdout.split('\0'))
+    manifest = json.loads((site_dir / MANIFEST).read_bytes())
+    missing = (set(manifest['files']) | {MANIFEST}) - tracked
+    if missing:
+        raise PublishError('Git omitted %d release files, including %s' % (len(missing), sorted(missing)[0]))
+
+
 def squash(site_dir, version, build, push):
     """One orphan commit holding the release; no tags; force-pushed; old objects pruned."""
     git(site_dir, 'checkout', '-q', '--orphan', 'release-tmp')
-    git(site_dir, 'add', '-A')
+    stage_release(site_dir)
     git(site_dir, 'commit', '-q', '-m', 'Release %s' % version, '-m', 'Build %s. History not kept.' % build)
     git(site_dir, 'branch', '-D', 'main', check=False)
     git(site_dir, 'branch', '-M', 'main')
@@ -178,7 +187,7 @@ def squash(site_dir, version, build, push):
 
 
 def commit(site_dir, version, build, push):
-    git(site_dir, 'add', '-A')
+    stage_release(site_dir)
     tag = 'v' + version
     if git(site_dir, 'status', '--porcelain').stdout.strip():
         git(site_dir, 'commit', '-q', '-m', 'Release %s' % version, '-m', 'Build %s.' % build)
