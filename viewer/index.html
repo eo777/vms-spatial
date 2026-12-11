@@ -29,6 +29,11 @@
 </details>
 <div id="pageDisplayControls" class="page-display-controls" hidden><span>Page overlay</span><label><input id="pageImage" type="checkbox"> Page image</label><label><input id="pageWords" type="checkbox"> Show words</label><label id="wdirLabel" title="Bottom to centre follows the writing. Level stands every word upright at the same size." hidden>Word direction <select id="wdir"><option value="ring">Bottom to centre</option><option value="level">Level</option></select></label><label>Boxes <select id="pageBoxes"><option value="fill">Filled</option><option value="outline">Outlines only</option><option value="hidden">Hidden</option></select></label><details id="overlayChoice" class="overlay-choice" hidden><summary>Overlays <span id="overlayCount" class="overlay-count"></span></summary><div id="pageOverlays" class="overlay-list"></div></details><label id="locusChoice" hidden>Locus <select id="pageLocus"></select></label><span class="zoom-tools"><button type="button" id="zoomReset" hidden>Reset view</button><span id="zoomLevel" class="zoom-level"></span></span></div>
 <p id="pageImageStatus" class="page-image-status" role="status" hidden></p>
+<span id="physicalControls" hidden>
+<label><input type="checkbox" id="physEdges"> Page edges</label>
+<label><input type="checkbox" id="physDamage"> Damage observations</label>
+<label><input type="checkbox" id="physRelief"> Closed-book relief</label>
+</span>
 <div class="window-status"><strong id="windowSummary" aria-live="polite">Loading…</strong><button type="button" id="wordDetailsButton" aria-expanded="false" aria-controls="wordDetails" hidden>Details</button><button type="button" id="restoreHeatmap" hidden>Restore full map</button>
 <label id="sharedChoice" hidden>Word in this shared box <select id="boxWord"></select></label></div>
 <div id="wordDetails" class="word-details" hidden><p id="alignmentNote" class="alignment-note" hidden></p><p id="lineNotes" class="line-notes" hidden></p></div>
@@ -55,6 +60,17 @@
 <p><b>Zoom and loci.</b> On an expanded page the mouse wheel zooms about the cursor and dragging pans; <b>Reset view</b> returns to the whole page. The <b>Locus</b> menu lists the page's lines with their ZL locus type and orientation (horizontal, rotated, circular, radial, label; the text angle in degrees, positive = falling to the right) and frames the boxes of one locus, so a ring of a circular page or a label group of the Rosettes can be inspected box by box; the overlays and the page image follow. The address keeps the view: <code>zoom=&lt;locus&gt;</code> frames a locus, <code>view=x,y,w,h</code> restores a viewBox. Clicking a word shows its line's orientation record (kind, angle, confidence and the cues that decided) beside the line notes; the box tooltip carries the kind and angle. On the Rosettes the thin amber boxes are detected positions (not recorded coordinates) and the status line gives the detection coverage.</p>
 </details>
 <div id="atlasRows"></div>
+<section id="physicalPanel" aria-label="Physical manuscript layers" hidden>
+<div class="physical-options">
+<label>Capture <select id="physicalSource"></select></label>
+<label id="physicalRegionLabel" hidden>Panel <select id="physicalRegion"></select></label>
+<label><input id="physicalAll" type="checkbox"> All captures</label>
+<label><input id="physicalPhoto" type="checkbox" checked> Yale photograph</label>
+<label><input id="physicalWords" type="checkbox"> Recorded word boxes</label>
+</div>
+<div id="physicalBody" aria-live="polite"></div>
+</section>
+<script src="physical.js"></script>
 </main>
 <footer><p>Coordinates: © 2014 The Voynichese Project, Apache-2.0 (<a href="NOTICE.txt">attribution</a>). ZL transliteration and Path 1 ordering. Built with <a href="https://github.com/eo777/vms-spatial">vms-spatial</a>.</p></footer>
 <script src="common.js"></script><script src="../js/zoom_math.js"></script><script src="../js/heatmap_math.js"></script><script src="../js/sources.js"></script><script src="../js/copy_math.js"></script><script src="../js/review.js"></script><script src="atlas.js"></script><script src="js/word_labels.js"></script><script src="heatmap_page.js"></script><script src="heatmap.js"></script><script src="boot.js"></script></body></html>

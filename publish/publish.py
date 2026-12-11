@@ -21,11 +21,13 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import gzip
 import hashlib
 import json
 import posixpath
 import subprocess
 import sys
+import tempfile
 from datetime import date
 from pathlib import Path
 
@@ -69,13 +71,29 @@ def collect(cfg) -> dict:
     """site path -> bytes of every file to publish."""
     files = {}
     optional = optional_data_paths()
+    sys.path.insert(0, str(TOOLKIT))
+    from vmsspatial import physical
+    physical_prefix = 'data/manuscript/physical/'
+    root = TOOLKIT / physical_prefix
+    index_bytes = (root / 'index.json').read_bytes()
+    try:
+        assets = physical.inventory(root, json.loads(index_bytes))
+    except (OSError, ValueError) as error:
+        raise PublishError('Incomplete physical release: ' + str(error)) from error
+    files[physical_prefix + 'index.json'] = index_bytes
+    for ref in assets:
+        files[physical_prefix + ref] = (root / ref).read_bytes()
     for p in sorted(TOOLKIT.rglob('*')):
         if not p.is_file():
             continue
         rel = p.relative_to(TOOLKIT).as_posix()
-        if rel.startswith('.git/') or rel in (VERSION, MANIFEST, ATTRIBUTES) or excluded(rel, cfg) or rel in optional:
+        if rel.startswith(('.git/', physical_prefix)) or rel in (VERSION, MANIFEST, ATTRIBUTES) or excluded(rel, cfg) or rel in optional:
             continue
         files[rel] = p.read_bytes()
+    registry = 'vmsspatial/resources/data_manifest.json'
+    metadata = json.loads(files[registry])
+    metadata['physical_collection']['sha256'] = sha256(index_bytes)
+    files[registry] = (json.dumps(metadata, indent=2, ensure_ascii=False) + '\n').encode()
     return files
 
 
@@ -94,8 +112,8 @@ def verify(files: dict, cfg) -> tuple:
             problems.append('%s is %.0f MB; GitHub refuses files over 100 MB' % (rel, len(data) / 2 ** 20))
         elif len(data) > WARN_FILE:
             warnings.append('%s is %.0f MB; GitHub warns above 50 MB' % (rel, len(data) / 2 ** 20))
-        if rel.endswith(exts) or '.' not in posixpath.basename(rel):
-            low = data.lower()
+        if rel.endswith(exts) or rel.endswith('.json.gz') or '.' not in posixpath.basename(rel):
+            low = (gzip.decompress(data) if rel.endswith('.json.gz') else data).lower()
             for needle in LOCAL_PATHS:
                 if needle in low:
                     problems.append('%s contains a local path (%s...)' % (rel, needle.decode()))
@@ -124,13 +142,13 @@ def git(site_dir, *args, check=True, capture=True):
     return r
 
 
-def run_tests():
-    r = subprocess.run([sys.executable, '-m', 'pytest', 'tests', '-q', '-m', 'not slow', '-p', 'no:cacheprovider'], cwd=TOOLKIT, capture_output=True, text=True)
+def run_tests(staged):
+    r = subprocess.run([sys.executable, '-m', 'pytest', 'tests', '-q', '-m', 'not slow', '-p', 'no:cacheprovider'], cwd=staged, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
         raise PublishError('python tests failed; nothing was published.\n' + (r.stdout + r.stderr)[-3000:])
     print('Python tests: ' + r.stdout.strip().splitlines()[-1])
-    tests = [str(p.relative_to(TOOLKIT)) for p in sorted((TOOLKIT / 'viewer' / 'test').glob('*.test.js'))]
-    r = subprocess.run(['node', '--test'] + tests, cwd=TOOLKIT, capture_output=True, text=True, encoding='utf-8', errors='replace')
+    tests = [str(p.relative_to(staged)) for p in sorted((staged / 'viewer' / 'test').glob('*.test.js'))]
+    r = subprocess.run(['node', '--test'] + tests, cwd=staged, capture_output=True, text=True, encoding='utf-8', errors='replace')
     if r.returncode:
         raise PublishError('viewer tests failed; nothing was published.\n' + (r.stdout + r.stderr)[-3000:])
     print('Viewer tests: pass')
@@ -191,14 +209,20 @@ def main(argv=None):
     try:
         if site_dir == TOOLKIT or TOOLKIT in site_dir.parents:
             raise PublishError('the repository folder must be outside the toolkit: %s' % site_dir)
-        if not args.skip_tests:
-            run_tests()
         files = collect(cfg)
         problems, warnings = verify(files, cfg)
         for w in warnings:
             print('warning: ' + w)
         if problems:
             raise PublishError('the assembled repository has problems; nothing was written.\n  ' + '\n  '.join(problems))
+        if not args.skip_tests:
+            with tempfile.TemporaryDirectory(prefix='vms-spatial-release-') as folder:
+                staged = Path(folder)
+                for name, content in files.items():
+                    target = staged / name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(content)
+                run_tests(staged)
         previous = json.loads((site_dir / MANIFEST).read_text(encoding='utf-8')) if (site_dir / MANIFEST).is_file() else {}
         build = sha256(''.join('%s\t%s\n' % (p, sha256(files[p])) for p in sorted(files)).encode())[:12]
         version = previous['version'] if previous.get('build') == build else next_version(previous.get('version'), date.today())

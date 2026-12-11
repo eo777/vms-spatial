@@ -16,8 +16,8 @@ every rectangle in words.json.gz and spatial_review.json.gz):
     limitations under the License.
 The toolkit and the viewer are derived uses of those rectangles: colours and
 measures are added, no coordinate is inferred or altered, and no manuscript
-scan image is stored. The viewer loads page images from voynichese.com on
-request only.
+scan image is stored. The viewer loads page images from voynichese.com or
+the selected source photograph from Yale University Library on request.
 
 Transliteration (ZL_ivtff_raw.txt and the words of every bundle): the ZL
 transliteration of the Voynich manuscript in IVTFF format by René Zandbergen
@@ -33,5 +33,6 @@ in this repository): Beinecke Rare Book and Manuscript Library, Yale
 University, Beinecke MS 408 (the Voynich manuscript), digital images served
 by Yale University Library's digital collections under the IIIF Image API
 (https://collections.library.yale.edu/catalog/2002046). The toolkit downloads
-them into a cache outside the repository on request and keeps only numbers
-measured on them.
+them into a cache outside the repository on request. The physical data
+collection distributes derived binary masks, geometry and attributed
+observations. Each photograph is identified by its source and checksum.

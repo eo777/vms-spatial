@@ -81,6 +81,54 @@ def selected(groups=None, optional=False):
         yield e
 
 
+def fetch_physical(target, workspace, force):
+    """Install a verified collection through the same index switch as a local rebuild."""
+    import json
+    from . import physical as ph
+    from .physical_build import commit_index
+    spec = paths.manifest()['physical_collection']
+    root = target / 'manuscript/physical'
+    path = root / 'index.json'
+    before = path.read_bytes() if path.is_file() else None
+    if before and not force:
+        current = json.loads(before)
+        if ph.digest(before) == spec['sha256'] or current.get('revised_sources') or current.get('model_revised'):
+            try:
+                ph.inventory(root, current)
+                return False
+            except (FileNotFoundError, ValueError):
+                if ph.digest(before) != spec['sha256']:
+                    raise ValueError('Edited collection is incomplete. Restore its missing objects from its own revision.')
+    def read(name):
+        if workspace:
+            return (workspace / spec['workspace'] / name).read_bytes()
+        with urllib.request.urlopen(spec['url'] + name, timeout=120) as response:
+            return response.read()
+    raw = read('index.json')
+    if ph.digest(raw) != spec['sha256']:
+        raise ValueError('Physical index differs from this release. Fetch from a matching toolkit tag.')
+    index = json.loads(raw)
+    pending, seen = set(ph.references(index)), set()
+    while pending:
+        ref = pending.pop()
+        match = ph.OBJECT.fullmatch(ref)
+        if not match:
+            raise ValueError('Invalid physical object reference')
+        try:
+            obj = ph.read_object(root, ref)
+        except (FileNotFoundError, ValueError):
+            raw = read(ref)
+            if ph.digest(raw) != match[1]:
+                raise ValueError('Physical asset checksum mismatch: '+ref)
+            ph.write_atomic(root/ref, raw)
+            obj = ph.read_object(root, ref)
+        seen.add(ref)
+        if ref.endswith('.json.gz'):
+            pending.update(set(ph.references(obj)) - seen)
+    commit_index(root, index, before)
+    return True
+
+
 def fetch(groups=None, from_workspace=False, force=False, out=None, log=print, optional=False):
     """Returns (fetched, skipped, failed) lists of manifest keys."""
     target = Path(out) if out else paths.data_dir()
@@ -110,6 +158,12 @@ def fetch(groups=None, from_workspace=False, force=False, out=None, log=print, o
             fetched.append(e['key'])
         except (OSError, urllib.error.URLError) as err:
             failed.append('%s (%s)' % (e['key'], err))
+    if (not groups or 'manuscript' in groups) and paths.manifest().get('physical_collection'):
+        key = 'manuscript/physical/index.json'
+        try:
+            (fetched if fetch_physical(target, ws, force) else skipped).append(key)
+        except (OSError, ValueError) as err:
+            failed.append('%s (%s)' % (key, err))
     return fetched, skipped, failed
 
 
@@ -126,6 +180,20 @@ def verify(groups=None) -> dict:
             out['bad'].append(e['key'])
         else:
             out['ok'].append(e['key'])
+    if not groups or 'manuscript' in groups:
+        from . import physical
+        key = 'manuscript/physical/index.json'
+        try:
+            dataset = physical.load()
+            physical.inventory(dataset.root, dataset.index)
+            pinned = paths.manifest().get('physical_collection', {}).get('sha256')
+            if pinned and not dataset.index.get('base_release') and sha256(dataset.root/'index.json') != pinned:
+                raise ValueError('Index differs from the physical release manifest')
+            out['ok'].append(key)
+        except FileNotFoundError as error:
+            out['missing'].append(str(error.filename or key))
+        except (OSError, ValueError) as error:
+            out['bad'].append(key + ' (' + str(error) + ')')
     return out
 
 

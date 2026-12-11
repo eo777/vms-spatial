@@ -184,3 +184,27 @@
 .heatmap-atlas rect.detected-box:not(.window-selected){stroke:#a88246;stroke-width:.9;stroke-dasharray:3 2;vector-effect:non-scaling-stroke}
 .heatmap-atlas figure[data-box-style="outline"] rect.detected-box{stroke:#a88246;stroke-dasharray:3 2}
 .heatmap-atlas .compare-link{margin-left:auto;font-size:12px;font-weight:600;white-space:nowrap}
+#physicalControls:not([hidden]), .physical-options {
+ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.1rem;
+}
+#physicalPanel {width:min(100%,1100px); margin:0 auto 1.5rem; padding:1rem; box-sizing:border-box; background:var(--paper,#faf8f1); border:1px solid var(--line2,#c6c1b5); border-radius:8px;}
+#physicalPanel h3 {margin:.65rem 0; font-size:1.05rem;}
+#physicalSource {max-width:min(68vw,28rem);}
+#physicalBody {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:1rem;}
+#physicalBody section {min-width:0;}
+#physicalBody svg,#physicalBody canvas {width:100%; height:min(56vh,540px); display:block; background:#eeeae1; touch-action:none;}
+#physicalBody svg {cursor:grab;}
+#physicalBody canvas {height:auto;}
+#physicalBody a,#physicalBody label {display:inline-block; margin:.45rem .9rem .25rem 0;}
+#physicalBody li,#physicalBody p {line-height:1.45; font-size:.9rem;}
+#physicalBody svg polyline,#physicalBody svg circle {vector-effect:non-scaling-stroke; fill:none; stroke-width:1.6;}
+#physicalBody .ph-edge {stroke:#007c81;}
+#physicalBody .ph-observed {stroke:#15572e; stroke-width:3;}
+#physicalBody .ph-provisional {stroke:#20834c; stroke-dasharray:2 4;}
+#physicalBody .ph-uncertain,#physicalBody .ph-fold {stroke:#a76108; stroke-dasharray:5 3;}
+#physicalBody .ph-band {fill:#ffc14155;stroke:#a76108;}
+#physicalBody .ph-mark,#physicalBody .ph-possible {stroke:#8125a1;stroke-width:2.2;}
+#physicalBody .ph-possible {stroke-dasharray:4 3;}
+#physicalBody .ph-window {stroke:#555b65;stroke-dasharray:7 3;}
+.page-display-controls.native-only > :not(#physicalControls) {display:none;}
+#physicalBody .ph-word {stroke:#b7491a;stroke-width:1;}

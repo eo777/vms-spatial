@@ -34,7 +34,7 @@ function mount({atlas,data,layout,pageDisplay}){
  let expandedPage=null,overviewScroll=0,pendingLine=null;
  const pageFigures=new Map();
  for(const figure of atlas.querySelectorAll('figure')){
-  if(!figure.querySelector('svg'))continue;
+  if(!figure.querySelector('svg')&&!data.spatialReview)continue;
   const cap=figure.querySelector('figcaption'),page=cap.textContent.trim(),button=document.createElement('button');
   figure.dataset.page=page;pageFigures.set(page,figure);button.type='button';button.className='expand-page';button.textContent='⤢';
   button.setAttribute('aria-label','Expand '+page);button.setAttribute('aria-expanded','false');button.title='Expand '+page;

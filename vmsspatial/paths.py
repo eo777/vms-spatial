@@ -59,7 +59,7 @@ def resolve(key: str, required: bool = True):
         return p
     entry = manifest_entry(key)
     ws = workspace_dir()
-    if entry and ws and (ws / entry['workspace']).is_file():
+    if entry and entry.get('workspace') and ws and (ws / entry['workspace']).is_file():
         return ws / entry['workspace']
     if not required:
         return None

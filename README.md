@@ -4,6 +4,8 @@ Two-dimensional spatial analysis of the Voynich manuscript text on its recorded 
 
 **Live viewer:** https://eo777.github.io/vms-spatial/
 
+Explore the [physical layers on f5r](https://eo777.github.io/vms-spatial/viewer/#expanded=f5r&physical=edges,damage,relief) or [read the mask revision and publishing guide](docs/PHYSICAL_DATA.md). The toolkit includes native page masks, source-specific damage observations and 59 reconstructed closed-book leaf surfaces.
+
 The manuscript's words have positions: the Voynichese Project recorded a rectangle for every word on every page. This project puts the text (the ZL transliteration, read in a fixed bifolium order) onto those rectangles and asks spatial questions of it: which words are in view of a given word, how diverse they are, whether the next word tends to repeat what stands above or to the left of it, how lexical diversity falls across pages and sheets. It ships
 
 - **an analysis toolset** (`vmsspatial`, Python): the manuscript and its physical structure, the page geometry, the source-pool selector and per-token measures, repetition outcomes and the statistics that compare them, layout-preserving shuffles, control texts (Markov chains, natural prose, saved generator streams) typeset into the manuscript's own lines, and the alignment review that decides which words have a usable position;
@@ -32,6 +34,8 @@ Independent poetry pages can preserve every source line without using Voynich fr
 
 
 For compact article figures using the actual manuscript image, `vmsspatial.illustrations.export_overlay` exports a registered crop, inspectable polygons, and a self-contained SVG from the boxes supplied by your analysis. See [Article image overlays](docs/ARTICLE_OVERLAYS.md).
+
+For artwork-only comparisons and source-registered botanical measurements, `vmsspatial.illustration_masks.IllustrationLibrary` reads the saved masks, transparent cutouts and contours for all 129 Herbal panels. See [Herbal illustration masks](docs/ILLUSTRATION_MASKS.md).
 
 **Left out of the word stream.** 150 of the 39,026 ZL tokens hold an uncertain glyph (`?`). They are not in `Manuscript.load()` or the bundles, so they count in no statistic and draw no box in the viewer, and 20 short loci that hold nothing else go with them. The alignment review keeps all 150, 128 of them with a box under the sensitivity policy. Separately, 159 of the 38,484 tokens on pages with rectangles have no usable box; `coverage_by_page.csv` gives each one's reason.
 
@@ -89,6 +93,12 @@ or warp. The page warp, the registrations and the baselines are shipped data pro
 stored warp and `warp.transform` moves any table with it, so no study fits its own. Every line carries an orientation
 record (horizontal, rotated, circular, radial, label) and the line statistics read horizontal lines by default.
 [docs/DATA_MODEL.md](docs/DATA_MODEL.md) has the frames, the products, the invariants and the one-call recipes.
+
+**Physical page edges.** `vmsspatial.page_edges.load()` reads the separate source-pixel edge atlas:
+cover-ordered recto and verso sequences, incremental boundary proposals, reviewed visible segments (including
+gutter-entry landmarks), and the f1r/f8r ruler calibrations. Queries exclude provisional outlines by default;
+hidden intervals remain gaps. This is partial evidence, not a completed set of exact leaf outlines, and does
+not replace the existing scalar parchment geometry. See [Page-edge evidence](docs/PAGE_EDGES.md).
 
 **Before scoring anything, read [docs/PITFALLS.md](docs/PITFALLS.md):** the word-length trap of the selector, the pool-size confound, edge words, shuffles that must re-typeset, baselines that must match the observation's geometry, and the other lessons of the October 2026 reviews, each with the function that answers it.
 

@@ -330,6 +330,8 @@ def cmd_compare(args):
 def main(argv=None):
     ap = argparse.ArgumentParser(prog='vmsspatial', description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd')
+    from . import physical_build
+    physical_build.configure(sub.add_parser('physical-data', help='plan, rebuild or verify physical atlas layers'))
     p = sub.add_parser('fetch-data', help='download or copy the data files')
     p.add_argument('--from-workspace', action='store_true')
     p.add_argument('--group', action='append')
@@ -421,6 +423,8 @@ def main(argv=None):
         return plot_main(rest)
     if rest:
         ap.error('unrecognized arguments: %s' % ' '.join(rest))
+    if args.cmd == 'physical-data':
+        return physical_build.run(args)
     if args.cmd == 'compare':
         return cmd_compare(args)
     if args.cmd == 'fetch-images':

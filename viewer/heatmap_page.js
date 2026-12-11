@@ -12,6 +12,9 @@ const SG_HEATMAP_PAGE=(()=>{
   // zoom state of the expanded figure: `view` in the svg's base frame (null = the whole page); pending values from the address
   let view=null,pendingView=null,pendingLocus=null,framedLocus='';
   let chosenOverlays=new Set();
+  const physical=PhysicalAtlas.create(onChange);
+  const physicalPanel=document.getElementById('physicalPanel');
+  controls.append(document.getElementById('physicalControls'));
   const states=new WeakMap(),recordedY=new WeakMap(),overlayIndex=new WeakMap();
   // ---- coordinates. A rectangle is rendered at its recorded y with its way to the flat state in data-dy.
   function coordState(figure){
@@ -257,7 +260,15 @@ const SG_HEATMAP_PAGE=(()=>{
    expand(figure){
     if(expanded&&expanded!==figure){raw(expanded,true);expanded.removeAttribute('data-box-style');expanded.classList.remove('words-visible');state(expanded).svg.querySelector('.page-word-labels')?.remove();state(expanded).svg.classList.remove('zoomed');view=null;framedLocus='';}
     if(!figure){view=null;framedLocus='';}
-    expanded=figure;apply();},
+    const nativeOnly=!!figure&&!figure.querySelector('svg');
+    controls.classList.toggle('native-only',nativeOnly);
+    expanded=nativeOnly?null:figure;
+    if(figure){
+     if(!nativeOnly)for(const entry of state(figure).boxes)entry.box.dataset.physicalBox=entry.raw.join(',');
+     figure.before(physicalPanel);
+    }
+    physical.expand(figure,!!data?.spatialReview);
+    apply();if(nativeOnly)controls.hidden=false;},
    setData(value){data=value;imageToggle.disabled=!data.spatialReview;
     for(const box of atlas.querySelectorAll('rect[data-token-indices]'))recordedY.set(box,Number(box.getAttribute('y')));     // as rendered: recorded
     if(coordSel){coordSel.disabled=!data.geometry_recorded;coordSel.title=coordSel.disabled?'This text carries one set of coordinates.':'';if(coordSel.disabled)coordSel.value='recorded';}
@@ -270,12 +281,13 @@ const SG_HEATMAP_PAGE=(()=>{
    setLayout(value){layout=value;},
    setReviewUrl(url){if(url!==reviewUrl){reviewUrl=url;reviewPromise=null;}},
    readHash(h){imageToggle.checked=h.image==='1';labelToggle.checked=h.words==='1';boxStyle.value=['fill','outline','hidden'].includes(h.boxes)?h.boxes:'fill';if(wdirSel)wdirSel.value=h.wdir==='level'?'level':'ring';
+    physical.readHash(h);
     if(h.overlays){const keys=Object.keys(data?.overlays||{}),asked=VMS_ATLAS.parseOverlays(h.overlays,keys);if(h.overlays==='none'||asked.size){chosenOverlays=asked;syncOverlays();}}
     if(coordSel){coordSel.value=h.coords==='flat'&&!coordSel.disabled?'flat':'recorded';placeRows();}
     pendingLocus=h.zoom||null;pendingView=h.view?SG_ZOOM.parse(h.view):null;if(!h.zoom&&!h.view){view=null;framedLocus='';}},
    hash(){const keys=Object.keys(data?.overlays||{}),chosen=VMS_ATLAS.formatOverlays(chosenOverlays,keys);
     return {image:imageToggle.checked?'1':undefined,words:labelToggle.checked?'1':undefined,boxes:boxStyle.value==='fill'?undefined:boxStyle.value,overlays:keys.length&&chosen!==overlayDefault()?chosen:undefined,coords:coordSel?.value==='flat'?'flat':undefined,wdir:wdirSel?.value==='level'?'level':undefined,
-     zoom:expanded&&framedLocus?framedLocus:undefined,view:expanded&&view&&!framedLocus?SG_ZOOM.format(view):undefined};},
+     ...physical.hash(),zoom:expanded&&framedLocus?framedLocus:undefined,view:expanded&&view&&!framedLocus?SG_ZOOM.format(view):undefined};},
    // the point of a source guide: the pools are measured flat, so it follows its box when the box is drawn recorded
    guide(box,point){const figure=box.closest('figure'),s=states.get(figure);
     if(!s?.native){const dy=coordState(figure===expanded?figure:null).drawn==='recorded'?Number(box.dataset.dy||0):0;return {...point,y:point.y+dy,scale:1};}
