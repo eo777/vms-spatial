@@ -63,6 +63,7 @@ const PhysicalAtlas = (() => {
    const t=++ticket;
    controls.hidden=!available || !figure;
    panel.hidden=controls.hidden || !(edges.checked||damage.checked||model.checked);
+   document.querySelector('.physical-options').hidden=panel.hidden||model.checked;
    if(panel.hidden)return;
    body.textContent='Loading physical data…';
    try {
@@ -160,8 +161,6 @@ const PhysicalAtlas = (() => {
     if(list.children.length)wrap.append(list);
     else wrap.append(el('p','No damage assessment in this capture.'));
    }
-   const legend=el('p','Teal shows the modeled boundary. Green marks supported spans, dotted for provisional support. Gold marks uncertainty. Purple locates marks and gray outlines a review window.');
-   wrap.append(legend);
    if(!reg)wrap.append(el('p','Recorded word positions are unavailable on this photograph.'));
    if(words.checked&&reg)wrap.append(el('p','Word boxes use the page-wide recorded registration. Residual '+reg.residual_px.toFixed(1)+' px. '+(reg.flags||[]).join(', ')));
    const reset=el('button','Fit photograph');reset.type='button';reset.onclick=()=>setView(full);wrap.append(reset);
@@ -186,15 +185,25 @@ const PhysicalAtlas = (() => {
    const rotation=slider('Rotate',360,28), tilt=slider('Tilt',85,48);
    const paint=()=>relief(canvas,surface,+rotation.value,+tilt.value);
    rotation.oninput=tilt.oninput=paint;paint();
-   wrap.append(el('p','Interpolated interior · '+surface.grid_mm+' mm grid. Blue −6 mm toward the front cover, cream 0, red +6 mm toward the back. Absolute peak '+surface.peak_mm+' mm.'));
+   wrap.append(el('p','Interpolated interior · '+surface.grid_mm+' mm grid. Absolute peak '+surface.peak_mm+' mm.'));
    const dl=el('a','Download height grid and edge curves');dl.href=base+ref;dl.download=surface.leaf+'.json.gz';wrap.append(dl);body.append(wrap);
   }
-  for(const c of [edges,damage,model,photo,words])c.addEventListener('change',()=>{render();onChange();});
+  function selectLayer(control){
+   if(!control.checked)return;
+   if(control===model){edges.checked=false;damage.checked=false;}
+   else if(control===edges||control===damage)model.checked=false;
+  }
+  for(const c of [edges,damage,model,photo,words])c.addEventListener('change',()=>{selectLayer(c);render();onChange();});
   region.onchange=()=>{preferredPanel=region.value;render();onChange();};
   all.onchange=()=>{currentSource=null;render();};
   source.onchange=()=>{currentSource=source.value;render();};
   return {
-   readHash(h){for(const [k,v] of Object.entries(layers))v.checked=(h.physical||'').split(',').includes(k);
+   readHash(h){
+    for(const control of Object.values(layers))control.checked=false;
+    for(const name of (h.physical||'').split(',')){
+     const control=layers[name];
+     if(control){control.checked=true;selectLayer(control);}
+    }
     preferredPanel=h.panel||null;},
    hash(){return {physical:Object.keys(layers).filter(k=>layers[k].checked).join(',')||undefined,
                   panel:preferredPanel||undefined};},

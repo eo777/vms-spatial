@@ -201,7 +201,7 @@ const SG_HEATMAP_PAGE=(()=>{
    if(!expanded){if(zoomReset)zoomReset.hidden=true;if(zoomLevel)zoomLevel.textContent='';if(locusChoice)locusChoice.hidden=true;return;}
    const figure=expanded,s=state(figure);
    figure.dataset.boxStyle=boxStyle.value;raw(figure);labels();overlays();fillLoci();applyPending();onChange();
-   setStatus('Word labels preserve uncertain spaces (commas). Dashed amber boxes have unresolved word positions. Wheel to zoom, drag to pan, or choose a locus to frame its boxes.');
+   setStatus('');
    if(!imageToggle.checked)return;
    const self=layout?.pages?.[figure.dataset.page];
    if(self?.self_hosted){
@@ -257,6 +257,7 @@ const SG_HEATMAP_PAGE=(()=>{
   window.addEventListener('pointerup',onPointerUp);
   window.addEventListener('pointercancel',onPointerUp);
   return {
+   placeRows,
    expand(figure){
     if(expanded&&expanded!==figure){raw(expanded,true);expanded.removeAttribute('data-box-style');expanded.classList.remove('words-visible');state(expanded).svg.querySelector('.page-word-labels')?.remove();state(expanded).svg.classList.remove('zoomed');view=null;framedLocus='';}
     if(!figure){view=null;framedLocus='';}
@@ -265,7 +266,7 @@ const SG_HEATMAP_PAGE=(()=>{
     expanded=nativeOnly?null:figure;
     if(figure){
      if(!nativeOnly)for(const entry of state(figure).boxes)entry.box.dataset.physicalBox=entry.raw.join(',');
-     figure.before(physicalPanel);
+     figure.after(physicalPanel);
     }
     physical.expand(figure,!!data?.spatialReview);
     apply();if(nativeOnly)controls.hidden=false;},

@@ -4,7 +4,7 @@ Two-dimensional spatial analysis of the Voynich manuscript text on its recorded 
 
 **Live viewer:** https://eo777.github.io/vms-spatial/
 
-Explore the [physical layers on f5r](https://eo777.github.io/vms-spatial/viewer/#expanded=f5r&physical=edges,damage,relief) or [read the mask revision and publishing guide](docs/PHYSICAL_DATA.md). The toolkit includes native page masks, source-specific damage observations and 59 reconstructed closed-book leaf surfaces.
+In the manuscript atlas, use **View** to switch between word boxes, [absolute closed-book height](https://eo777.github.io/vms-spatial/viewer/#colors=warp) and [height change from the preceding leaf](https://eo777.github.io/vms-spatial/viewer/#colors=warp-diff). The toolkit includes native page masks, source-specific damage observations and 59 reconstructed closed-book leaf surfaces. [Physical layers on f5r](https://eo777.github.io/vms-spatial/viewer/#expanded=f5r&physical=edges,damage) · [Mask revision and publishing guide](docs/PHYSICAL_DATA.md)
 
 The manuscript's words have positions: the Voynichese Project recorded a rectangle for every word on every page. This project puts the text (the ZL transliteration, read in a fixed bifolium order) onto those rectangles and asks spatial questions of it: which words are in view of a given word, how diverse they are, whether the next word tends to repeat what stands above or to the left of it, how lexical diversity falls across pages and sheets. It ships
 
@@ -150,7 +150,7 @@ python -m vmsspatial viewer-data          # writes viewer/data: the manuscript b
 python -m http.server                     # from the repository folder (the pages fetch their data; file:// does not work)
 ```
 
-Open `http://localhost:8000/viewer/`. The atlas page: **Text** (any bundle in `viewer/data`), **Order** (Manuscript bifolia, the default: the sheets by first folio, each kept together; Manuscript pages; Path 1 bifolia), **Colors** (plain boxes, or a measure: MATTR, repeated spellings, word repetition impact, step change, source edit distance and candidates, component diversity, H1, H2, JS distance, and the group *Lines, baselines and warp*), with a Configuration section that shows the chosen measure's controls, **Coordinates** (Recorded, the default, or Flat: the boxes and overlays without the page warp; the measures stay flat either way, and a page image brings the boxes back to recorded coordinates while the choice stands; `coords=flat` in the address). Click a word for its window or its weighted spatial sources and cone; expand a page for the Voynichese image, word labels and box outlines. `alignment.html` is the review page: every ZL word's assignment, its flags and the original rectangles on the native image.
+Open `http://localhost:8000/viewer/`. The atlas page: **Text** (any bundle in `viewer/data`), **Order** (Manuscript bifolia, the default: the sheets by first folio, each kept together; Manuscript pages; Path 1 bifolia), **View** (plain boxes, closed-book warp maps, or a measure: MATTR, repeated spellings, word repetition impact, step change, source edit distance and candidates, component diversity, H1, H2, JS distance, and the group *Lines, baselines and warp*), with a Configuration section that shows the chosen measure's controls, **Coordinates** (Recorded, the default, or Flat: the boxes and overlays without the page warp; the measures stay flat either way, and a page image brings the boxes back to recorded coordinates while the choice stands; `coords=flat` in the address). Click a word for its window or its weighted spatial sources and cone; expand a page for the Voynichese image, word labels and box outlines. `alignment.html` is the review page: every ZL word's assignment, its flags and the original rectangles on the native image.
 
 `sections.html` lays every page of a section or Golf group over each other: paragraph polygons, paragraph starts and ends, annotated breaks, and a heatmap of where the pages have text, each layer with its own opacity slider ([docs/SECTIONS.md](docs/SECTIONS.md)).
 
@@ -179,7 +179,7 @@ key, label, measures={...}, overlays={...}, line_notes=[...])` writes a data fol
 and boxes the study scored) with its own per-token measures (`measure`, or `per_line` to broadcast per-line values, or
 `line_measure` for one value per line), its overlays (lines and markers in page coordinates, `overlay` / `overlay_item`: chords, fitted baselines, break
 markers, with `points_flat` beside recorded points) and per-line notes, plus an `index.json` that names the toolkit's layout and review files by path or URL.
-Opening `viewer/index.html#data=<url of that folder>` shows the measures under Colors ("From this text"), the overlays
+Opening `viewer/index.html#data=<url of that folder>` shows the measures under View ("From this text"), the overlays
 on an expanded page (following the Voynichese image when it is shown) and the notes when a word is clicked; a link can
 name the view (`&colors=m:<key>&expanded=<folio>&line=<locus>&overlays=all&image=1`). A per-line statistic broadcast
 to its words is declared `per='line'` so that row means weight lines, not words.

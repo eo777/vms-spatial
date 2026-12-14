@@ -1,6 +1,10 @@
 # Page edges, damage observations and closed-book relief
 
-Open [f5r with all three physical layers](https://eo777.github.io/vms-spatial/viewer/#expanded=f5r&physical=edges,damage,relief). The capture selector identifies the Yale photograph. The download links provide the native envelope PNG and the leaf’s grid and edge curves. Pan or zoom the native photograph independently. Tilt the relief to zero for a height map. The color scale runs from −6 to +6 mm, with positive heights toward the back cover. The smooth interior interpolates measurements at the book edges.
+In the atlas **View** menu, choose **Warp height** or **Warp difference**. The map takes the place of the word boxes in each folio’s frame. Both views keep the full page order. Where a grid or predecessor is unavailable, the frame gives the reason. Expand a page for a larger map, or select the map to download its PNG. **How to read the measures** contains the colour key and original study figure. [Absolute height on f5r](https://eo777.github.io/vms-spatial/viewer/#colors=warp&expanded=f5r) · [Difference on f5r](https://eo777.github.io/vms-spatial/viewer/#colors=warp-diff&expanded=f5r)
+
+Absolute height is signed displacement from the modeled reference plane. The difference is the current height minus the previous physical leaf’s height at matching millimetres from the head and fold. The exterior tracing supplies the leaf order, including f11 → f13 and f58 → f65. Both faces of a leaf use the same model. Hatching identifies areas outside the shared sampled extent. The first leaf has no predecessor. Both maps use blue toward the front cover and red toward the back, saturating at ±6 mm, with contours every 0.5 mm between −3 and +3 mm. The maps interpolate the released height grids. The original JPG preserves the study figure.
+
+The capture selector identifies the Yale photograph. The download links provide the native envelope PNG and the leaf’s grid and edge curves. Pan or zoom the native photograph independently. Edge and damage overlays share one photograph. Choosing the 3D relief replaces it. [Edges and damage on f5r](https://eo777.github.io/vms-spatial/viewer/#expanded=f5r&physical=edges,damage) · [3D relief on f5r](https://eo777.github.io/vms-spatial/viewer/#expanded=f5r&physical=relief)
 
 | Layer | What the release contains | Example |
 | --- | --- | --- |

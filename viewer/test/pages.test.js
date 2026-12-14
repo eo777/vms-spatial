@@ -8,7 +8,7 @@ test('every page carries the Dark Reader lock in its head',()=>{
 });
 // Node's require finds a math file's dependency by itself, so only the page's own script list can leave one out
 test('a page loads what its math files need, before them',()=>{
- const needs={'js/stream_math.js':['js/compare_math.js','js/stream_1a_preset.js'],'js/pattern_math.js':['js/stream_math.js']};
+ const needs={'js/stream_math.js':['js/compare_math.js','js/stream_1a_preset.js'],'js/pattern_math.js':['js/stream_math.js'],'heatmap.js':['warp_maps.js']};
  for(const f of pages){
   const scripts=[...fs.readFileSync(path.join(root,f),'utf8').matchAll(/<script src="([^"?]+)/g)].map(m=>m[1]);
   for(const [file,deps] of Object.entries(needs))if(scripts.includes(file))for(const dep of deps)assert.ok(scripts.includes(dep)&&scripts.indexOf(dep)<scripts.indexOf(file),`${f}: ${dep} before ${file}`);

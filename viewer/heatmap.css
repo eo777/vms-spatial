@@ -1,7 +1,22 @@
 /* Atlas rules are scoped; the title/menu use the app's standard shell. */
 .heatmap-atlas{--heat-repeat:#c47765;--heat-single:#87b09b;--heat-mixed:#c9ae78;--heat-neutral:#8b9693}
 .heatmap-page .masthead{padding-bottom:22px}
-.heatmap-atlas .controls{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line2);padding:10px 0;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.atlas-top{position:relative;padding:12px 0;border-bottom:1px solid var(--line)}
+.atlas-top h1{margin:0;line-height:36px}
+.atlas-heading{display:flex;align-items:center;gap:14px;padding-right:245px}
+.atlas-heading .view-choice{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px}
+.heatmap-atlas .atlas-top>details{margin:0;padding:0;border:0;background:transparent}
+.atlas-top>details>summary{position:absolute;right:0;top:13px;padding:5px 0;font-size:14px;color:var(--ink2);cursor:pointer}
+.atlas-top>.reading>summary{right:80px}
+.heatmap-atlas .reading [hidden]{display:none}
+@media(max-width:680px){
+ .atlas-heading{padding-right:78px;gap:8px}
+ .atlas-heading .view-choice select{min-width:0}
+ .atlas-top>.reading>summary{position:static;width:fit-content;font-size:12px;padding:4px 0 0}
+}
+.heatmap-atlas .controls{padding:10px 0;display:flex;gap:8px 14px;align-items:center;flex-wrap:wrap;font-size:13px}
+.atlas-selection{position:sticky;top:0;z-index:5;background:var(--bg)}
+.heatmap-atlas .atlas-selection [hidden]{display:none}
 .heatmap-atlas .controls label{display:flex;align-items:center;gap:8px}
 .heatmap-atlas select{padding:8px;max-width:100%}
 .heatmap-atlas .legend{display:block;min-width:180px;flex:1 1 180px;max-width:300px;order:0}
@@ -61,7 +76,7 @@
 .heatmap-atlas #windowSize{width:64px;padding:8px;background:var(--surface);color:var(--ink);border:1px solid var(--line2);border-radius:4px}
 .heatmap-atlas .window-status{order:2;flex-basis:100%;display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:12px;min-height:30px}
 .heatmap-atlas .window-status.idle{display:none}
-/* the controls are sticky, so a clicked word's summary stays within two lines and the rest waits behind Details */
+/* Keep a selected word's summary within two lines. */
 .heatmap-atlas .window-status strong{font-weight:600;font-variant-numeric:tabular-nums;flex:1 1 0;min-width:0;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .heatmap-atlas .word-details{order:2;flex-basis:100%;max-height:32vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 .heatmap-atlas .window-status button{margin-left:auto}
@@ -139,7 +154,6 @@
 .heatmap-atlas .config-group input{width:66px;padding:7px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);border-radius:4px}
 .heatmap-atlas .config-note{font-size:12px;color:var(--ink2);margin:10px 0 2px;max-width:1000px}
 .heatmap-atlas .config-note[hidden]{display:none}
-.heatmap-atlas details.reading{margin:24px 0}
 .heatmap-atlas #order{max-width:220px}
 .heatmap-atlas[data-colors="none"] rect.window-selected{stroke:var(--ink);stroke-width:2;vector-effect:non-scaling-stroke;paint-order:stroke fill}
 /* overlays and notes a bundle brings with it */
@@ -188,6 +202,7 @@
  display:flex; flex-wrap:wrap; align-items:center; gap:.5rem 1.1rem;
 }
 #physicalPanel {width:min(100%,1100px); margin:0 auto 1.5rem; padding:1rem; box-sizing:border-box; background:var(--paper,#faf8f1); border:1px solid var(--line2,#c6c1b5); border-radius:8px;}
+.expanded-page:has(+ #physicalPanel:not([hidden])) > :is(svg,.missing){display:none}
 #physicalPanel h3 {margin:.65rem 0; font-size:1.05rem;}
 #physicalSource {max-width:min(68vw,28rem);}
 #physicalBody {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(310px,100%),1fr)); gap:1rem;}
