@@ -117,7 +117,7 @@ def collect(cfg) -> dict:
     files = {}
     optional = optional_data_paths()
     sys.path.insert(0, str(TOOLKIT))
-    from vmsspatial import physical
+    from vmsspatial import edge_stack, physical
     physical_prefix = 'data/manuscript/physical/'
     root = TOOLKIT / physical_prefix
     index_bytes = (root / 'index.json').read_bytes()
@@ -128,6 +128,12 @@ def collect(cfg) -> dict:
     files[physical_prefix + 'index.json'] = index_bytes
     for ref in assets:
         files[physical_prefix + ref] = (root / ref).read_bytes()
+    stack_prefix = 'data/' + edge_stack.PREFIX
+    try:
+        stack = edge_stack.inventory(TOOLKIT / stack_prefix, json.loads(index_bytes)['exterior'])
+        files.update({stack_prefix + name: content for name, content in stack.items()})
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        raise PublishError(f'Incomplete exterior masks: {error}') from error
     atlas_prefix = 'data/manuscript/atlas_masks/'
     art_prefix = 'data/manuscript/illustration_masks/'
     collect_masks(files, atlas_prefix, 'voynich.atlas-masks/1', 'pages', ('classifier', 'stain'))
@@ -137,11 +143,14 @@ def collect(cfg) -> dict:
         if not p.is_file():
             continue
         rel = p.relative_to(TOOLKIT).as_posix()
-        if rel.startswith(('.git/', physical_prefix, atlas_prefix, art_prefix)) or rel in (VERSION, MANIFEST, ATTRIBUTES) or excluded(rel, cfg) or rel in optional:
+        if rel.startswith(('.git/', physical_prefix, stack_prefix, atlas_prefix, art_prefix)) or rel in (VERSION, MANIFEST, ATTRIBUTES) or excluded(rel, cfg) or rel in optional:
             continue
         files[rel] = p.read_bytes()
     registry = 'vmsspatial/resources/data_manifest.json'
     metadata = json.loads(files[registry])
+    registered = {e['key']: e['sha256'] for e in metadata['files'] if e['key'].startswith(edge_stack.PREFIX)}
+    if registered != {edge_stack.PREFIX + name: sha256(content) for name, content in stack.items()}:
+        raise PublishError('Exterior masks differ from the toolkit manifest. Run publish/import_edge_stack.py.')
     metadata['physical_collection']['sha256'] = sha256(index_bytes)
     files[registry] = (json.dumps(metadata, indent=2, ensure_ascii=False) + '\n').encode()
     return files

@@ -23,6 +23,13 @@ class Collect(unittest.TestCase):
         self.assertGreater(len(optional), 200)                                   # the 225 XML pages, the study files, the scans
         self.assertFalse(optional & set(files), sorted(optional & set(files))[:5])
         self.assertNotIn('publish_manifest.json', files)
+        edge_root = 'data/manuscript/edge_stack/'
+        edges = P.json.loads(files[edge_root + 'index.json'])
+        self.assertEqual(set(edges['views']), {'head', 'tail', 'fore'})
+        for view, entry in edges['views'].items():
+            for kind in ('ply', 'fold', 'bifolium', 'quire', 'surface', 'void'):
+                data = files[edge_root + view + '_' + kind + '_mask.png']
+                self.assertEqual(P.sha256(data), entry['files'][kind]['sha256'])
         for folder, group, keys in [('atlas_masks', 'pages', ('classifier', 'stain')),
                                     ('illustration_masks', 'assets', ('mask', 'outlines', 'cutout', 'preview'))]:
             prefix = 'data/manuscript/' + folder + '/'

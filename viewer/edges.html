@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="darkreader-lock">
+<title>vms-spatial · Edges</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="edges.css">
+<script src="site_nav.js" defer></script>
+<script src="common.js" defer></script>
+<script src="edge_masks.js" defer></script>
+<script src="edges.js" defer></script>
+</head><body>
+<nav class="site-nav"></nav>
+<main>
+<header class="edge-tools">
+<h1>Edges</h1>
+<div class="seg" id="views" role="group" aria-label="Photograph">
+<button data-view="head">Head</button><button data-view="tail">Tail</button><button data-view="fore">Fore-edge</button>
+</div>
+<select id="layer" aria-label="Mask layer">
+<option value="ply">Leaves</option><option value="fold">Folds</option>
+<option value="quire">Quires</option><option value="bifolium">Bifolia</option>
+<option value="surface">Surfaces</option><option value="void">Voids</option>
+<option value="photo">Photograph</option>
+</select>
+<select id="folio" aria-label="Highlight a leaf"><option value="">All leaves</option></select>
+<div class="seg" id="zoom" role="group" aria-label="Zoom">
+<button id="minus" aria-label="Zoom out">−</button><button id="fit">Fit</button><button id="plus" aria-label="Zoom in">+</button>
+</div>
+</header>
+<div id="stage">
+<canvas id="photo" tabindex="0" aria-label="Closed manuscript. Drag to pan, zoom with plus and minus, use arrow keys to pan, and Escape to clear a selection."></canvas>
+<span id="tip" hidden></span>
+<div id="loading" role="status">Loading masks…</div>
+</div>
+<div id="legend">
+<div id="readout" aria-live="polite"></div>
+<span id="orientation"></span>
+</div>
+<details>
+<summary>How to read the masks &amp; downloads</summary>
+<p>Hover over a band to identify it. Click or tap to hold the highlight, then click it again or press Escape to release. Choose a folio to highlight all its visible panels across the three views. Drag to pan, scroll or pinch to zoom, and use Fit to return to the full photograph.</p>
+<p><b>Leaves</b> combines the individual parchment layers with their folded ends. Colours separate adjacent layers. A foldout can appear in several bands. Where leaves press together, boundaries are estimated. The masks assign visible pixels only. For example, f68 is tucked inside f67 at the fore-edge.</p>
+<p><b>Folds</b> shows the areas around bends and beyond the traced ends. <b>Quires</b> groups gatherings and <b>Bifolia</b> pairs leaves from a single sheet. <b>Surfaces</b> identifies recessed parchment in blue and projecting margins in amber. Only the head has marked surfaces. <b>Voids</b> identifies gaps and the estimated leaves bounding them.</p>
+<h2 id="downloadTitle">Downloads</h2>
+<div id="files"></div>
+<p>The PNGs store numeric identifiers in the photograph’s original orientation. The void mask is 16-bit. The assignment records give the meaning of each value. <a href="../docs/EDGE_STACK.md">Data guide</a> · <a href="../data/manuscript/edge_stack/index.json">Index</a></p>
+</details>
+</main>
+<footer>Beinecke MS 408 · <a href="https://collections.library.yale.edu/catalog/2002046">Beinecke Rare Book and Manuscript Library, Yale University</a> · <a id="original">Original photograph</a></footer>
+</body></html>

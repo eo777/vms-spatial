@@ -36,6 +36,9 @@ by Yale University Library's digital collections under the IIIF Image API
 them into a cache outside the repository on request. The physical data
 collection distributes derived binary masks, geometry and attributed
 observations. Each photograph is identified by its source and checksum.
+The exterior masks and assignments in data/manuscript/edge_stack derive
+from Yale images 11868207 (head), 11868208 (tail) and 11868209 (fore-edge).
+The Edges viewer requests those original photographs from Yale on demand.
 
 The atlas also distributes derived material classifications, stained-area
 maps and transparent Herbal illustration cutouts made from those Beinecke

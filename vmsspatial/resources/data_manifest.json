@@ -2787,6 +2787,285 @@
       "sha256": "3b9ab6dd34782f0e5aba926c148e6a521eb2148b995989936f3c98add5821f68",
       "note": "Four source-native rosettes/f85/f86 photographs, twelve named panels and approximate folds. Creases and binding are not free-cut profiles. See docs/FOLDOUT_GEOMETRY.md.",
       "upstream_sha256": "6681b8c9f2640ae35a875ef58d0ce1abd3ae6c0a5ff93d41d8f8f3e8630f4b34"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_bifolium_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 449312,
+      "sha256": "4c7b56acadea738c3d7ea0bd2bb004992a57c1886df40563276eda16576321ad",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_bifolium_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_bifolium_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_coverage.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 364,
+      "sha256": "86f12623b4bea70ce7f268a04b52aea408ca2490b8ea3ccef89fcd024fbe711c",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_coverage.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_coverage.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_fold_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 38006,
+      "sha256": "3aca2ce0d6d013ab1e3fbcf40ce808336a34a8354cf67a9826fd44ff8d59b900",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_fold_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_fold_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_plies.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 186364,
+      "sha256": "34f0091c153e0ef8a1d51f7c00b0c8b03d2ada5e135ed41fda61a65f9cf9c1a6",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_plies.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_plies.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_ply_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 497046,
+      "sha256": "42ac8903bac7469c02b5db68f6398fa5cda9ab412e5a28ce460976bb8eb6ee7d",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_ply_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_ply_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_quire_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 260831,
+      "sha256": "91bcc6d66674dabc95e7360cbef499da72d341876da28d7d4bac44f79ca45f31",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_quire_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_quire_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_sheets.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 392,
+      "sha256": "008a5ecafca1ae5c3e069b0592f2c70c9bfdf43e1e8791f5cd28b0e7c8ea0873",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_sheets.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_sheets.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_surface_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 11139,
+      "sha256": "87bacf6bcfa4024c9042f33c9244d0be499a6848ecd279d9e6bd043c49f28c6b",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_surface_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_surface_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_void_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 137011,
+      "sha256": "9f89a7e7dec33cacdae8b9624293492c27425f94e5f1f136945e9be3e4ec94c8",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_void_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_void_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/fore_voids.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 8926,
+      "sha256": "837b2f4ad5aaf76a13d7b0ff27aeed85256d13706514f01b84d45af863ade87e",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/fore_voids.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/fore_voids.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/head_bifolium_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 110841,
+      "sha256": "edd25ce7c2ac87e5396ed83b5826ed0d6fa375666e60b104951a08b8fda2cec2",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_bifolium_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_bifolium_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/head_coverage.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 366,
+      "sha256": "32935e57ef0739d69a78455e9b5b52a2085745c2dcc06ebd70df140966c471be",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_coverage.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_coverage.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/head_fold_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 18615,
+      "sha256": "23e1cbf90fbe8d8d126e45757529e6b7592df866b6105b557b84d9087da8b0d9",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_fold_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_fold_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/head_plies.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 180072,
+      "sha256": "cd58a29fc4dc471fdc2bbbcabc3ba4e765ec9fd1825db3b7853c59d7d7278ca1",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_plies.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_plies.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/head_ply_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 124061,
+      "sha256": "33ffb0027810c92f62b8c33513e127ec64d674082152a1ebe08b18724e3d21bf",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_ply_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_ply_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/head_quire_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 80869,
+      "sha256": "bd235a643823e04556dbba8ed03e54d2c8677a412f7dcab682871947ddb873ed",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_quire_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_quire_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/head_sheets.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 142477,
+      "sha256": "9c12ae07de5e23119b23959cbaab5aababcf98c9f1279b3132522d3b167dbcd2",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_sheets.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_sheets.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/head_surface_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 6719,
+      "sha256": "58497f5b4096c9a6ca0cf5a4ef519e7554d466894bd60ac1b7535567ab643489",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_surface_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_surface_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/head_void_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 61845,
+      "sha256": "9850b43040ca5296518b25168445d527fac2ad4b31ed1509cd98bfd8b8433acb",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_void_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_void_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/head_voids.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 17661,
+      "sha256": "14d375610a418a6d69b70792f719832b3fed56822cb26dc2ac81f6137355b68c",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/head_voids.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/head_voids.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/index.json",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 5280,
+      "sha256": "d456f63ff1aeff0e3675575f3b7f71e4a968671376ae1ccbcb7ce136bba01bba",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/index.json",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/index.json"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_bifolium_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 100730,
+      "sha256": "2d624a0dbf55f9a2568ed0f6cf937412205d820931c2cb4d2ba36c997723d67d",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_bifolium_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_bifolium_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_coverage.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 365,
+      "sha256": "5524f26195d802a003e896aa531f376eeef171f52aab9eb49f201210b803ba4d",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_coverage.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_coverage.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_fold_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 21182,
+      "sha256": "eb36422691053a93a812dc87f0003e3b75d48459418a0c74065fbab65c395f69",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_fold_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_fold_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_plies.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 190432,
+      "sha256": "31149348e8d9709d10ee17cf5de0a82ab7627c7a0a9ef22d8b2e645b8357c2af",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_plies.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_plies.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_ply_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 112403,
+      "sha256": "5bbbd5b045e28e872e03752114c6133c5c164dd55fd961abcabdc4fa873b9cec",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_ply_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_ply_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_quire_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 74811,
+      "sha256": "2bc1998585734b8a2d5c6af685643e11813d6ffbef9bd60ba7d9877e77e2543c",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_quire_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_quire_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_sheets.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 151246,
+      "sha256": "ac2cab25db344725fcc75e2dd8e7456a70c96c088ede8ff95c639f036125d744",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_sheets.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_sheets.json.gz"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_surface_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 5505,
+      "sha256": "e15d1fbb6fe90e4388c527cddfede920610e8e8aeaee26a2425020ff99090c92",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_surface_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_surface_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_void_mask.png",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 62397,
+      "sha256": "9baf451d3b905dfe07892796fca9eb7a5513c427fbca5239691c80372a50312f",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_void_mask.png",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_void_mask.png"
+    },
+    {
+      "key": "manuscript/edge_stack/tail_voids.json.gz",
+      "group": "manuscript",
+      "optional": false,
+      "bytes": 16758,
+      "sha256": "151c9e8ee2f75bb7c096c2152ce98e744c17e96c250fc01a92412a58430d4947",
+      "workspace": "apps/spatial_toolkit/data/manuscript/edge_stack/tail_voids.json.gz",
+      "url": "https://eo777.github.io/vms-spatial/data/manuscript/edge_stack/tail_voids.json.gz"
     }
   ],
   "note": "Shipped entries travel with the repository; optional entries (optional: true) are referenced by their published URL or their path in the research workspace and are never published (publish.py skips them). The toolkit reads an optional file when it is present and never requires one.",
