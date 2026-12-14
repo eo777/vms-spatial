@@ -35,7 +35,7 @@ Independent poetry pages can preserve every source line without using Voynich fr
 
 For compact article figures using the actual manuscript image, `vmsspatial.illustrations.export_overlay` exports a registered crop, inspectable polygons, and a self-contained SVG from the boxes supplied by your analysis. See [Article image overlays](docs/ARTICLE_OVERLAYS.md).
 
-For artwork-only comparisons and source-registered botanical measurements, `vmsspatial.illustration_masks.IllustrationLibrary` reads the saved masks, transparent cutouts and contours for all 129 Herbal panels. See [Herbal illustration masks](docs/ILLUSTRATION_MASKS.md).
+The atlas also has [Classifier mask](https://eo777.github.io/vms-spatial/viewer/#colors=classifier) and [Stain mask](https://eo777.github.io/vms-spatial/viewer/#colors=stain) views. Open [Illustrations](https://eo777.github.io/vms-spatial/viewer/illustrations.html) to compare the 129 Herbal cutouts at a common scale, save a layout, or download any mask, outline or transparent image. The same collection is available in Python through `vmsspatial.illustration_masks.IllustrationLibrary`. See [Herbal illustration masks](docs/ILLUSTRATION_MASKS.md).
 
 **Left out of the word stream.** 150 of the 39,026 ZL tokens hold an uncertain glyph (`?`). They are not in `Manuscript.load()` or the bundles, so they count in no statistic and draw no box in the viewer, and 20 short loci that hold nothing else go with them. The alignment review keeps all 150, 128 of them with a box under the sensitivity policy. Separately, 159 of the 38,484 tokens on pages with rectangles have no usable box; `coverage_by_page.csv` gives each one's reason.
 

@@ -54,7 +54,7 @@ test('switching the warp view replaces one frame per page and restores the origi
  const originals=[node(),node()];
  for(const frame of originals){frame.isConnected=true;frames.add(frame);}
  const figures=new Map(originals.map((frame,i)=>['f'+(i+1)+'r',{querySelector:()=>frame}]));
- const api=vm.runInNewContext(fs.readFileSync(require.resolve('../warp_maps.js'),'utf8')+'\nWarpMaps;',{
+ const api=vm.runInNewContext(fs.readFileSync(require.resolve('../warp_maps.js'),'utf8')+'\nAtlasMaps;',{
   document:{createElement:node},
   SG:{load:async path=>path.endsWith('index.json')?{surfaces:{},exterior:{head:'head.json'}}:{lines:[]}}
  });
@@ -67,4 +67,10 @@ test('switching the warp view replaces one frame per page and restores the origi
  assert.ok([...frames].every(frame=>frame.textContent==='No reconstructed height grid.'));
  view.show(null);
  assert.deepEqual([...frames],originals);
+});
+
+test('classifier and stain modes share the atlas page renderer',()=>{
+ const {isMap}=require('../warp_maps.js');
+ for(const mode of ['classifier','stain','warp','warp-diff'])assert.ok(isMap(mode));
+ for(const mode of ['none','mattr','m:warp','unrecognised'])assert.ok(!isMap(mode));
 });

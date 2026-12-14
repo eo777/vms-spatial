@@ -1,9 +1,11 @@
 "use strict";
 // The model grid is measured from the head/fold corner in millimetres on both faces.
-const WarpMaps = (() => {
+const AtlasMaps = (() => {
  const base = '../data/manuscript/physical/';
  const images=new WeakMap();
- const isWarp = mode => mode==='warp' || mode==='warp-diff';
+ const maskBase='../data/manuscript/atlas_masks/';
+ const isMask = mode => mode==='classifier' || mode==='stain';
+ const isMap = mode => isMask(mode) || mode==='warp' || mode==='warp-diff';
 
  function heightAt(model, x, y) {
   const u=x/model.grid_mm, v=y/model.grid_mm;
@@ -81,7 +83,47 @@ const WarpMaps = (() => {
   }
   return cache.get(prior);
  }
- // Keep the original frame and its word interactions intact while a warp view occupies its place.
+ async function renderKey(host) {
+  if(host.childElementCount)return;
+  try {
+   const {palettes}=await SG.load(maskBase+'index.json');
+   host.replaceChildren(...palettes.classifier.map(([label,colour])=>{
+    const swatch=document.createElement('span');
+    swatch.style.setProperty('--swatch','#'+colour);
+    swatch.textContent=label;
+    return swatch;
+   }));
+  } catch {
+   host.textContent='Could not load the classifier key.';
+  }
+ }
+ function putImage(frame,asset,alt,filename) {
+  const image=document.createElement('img');
+  image.alt=alt;
+  image.loading='lazy';
+  image.onerror=()=>{frame.textContent='Could not load this map.';};
+  Object.assign(image,asset);
+  const link=document.createElement('a');
+  link.href=image.src;
+  link.download=filename;
+  link.title=alt;
+  link.append(image);
+  frame.replaceChildren(link);
+ }
+ async function populateMasks(mode,frames) {
+  const {pages}=await SG.load(maskBase+'index.json');
+  const label=mode==='classifier'?'classifier mask':'stain mask';
+  for(const [{page},frame] of frames){
+   if(!frame.isConnected)continue;
+   const asset=pages[page]?.[mode];
+   if(!asset){
+    frame.textContent='No '+label+' for this page.';
+    continue;
+   }
+   putImage(frame,{src:maskBase+asset.path},page+' · '+label,page+'-'+mode+'.png');
+  }
+ }
+ // Keep the original frame and its word interactions intact while a page map occupies its place.
  function createView(figures) {
   const slots=Array.from(figures,([page,figure])=>({
    page, leaf:/^(f\d+)[rv]\d*$/.exec(page)?.[1],
@@ -102,26 +144,24 @@ const WarpMaps = (() => {
     const [model,prior]=await Promise.all([surface(index,slot.leaf),surface(index,priorLeaf)]);
     if(!frame.isConnected)return;
     if(difference && !prior){frame.textContent='No height grid for '+priorLeaf+'.';return;}
-    const image=document.createElement('img');
-    image.alt=slot.page+' · '+(difference?'height difference, '+slot.leaf+' minus '+priorLeaf:'absolute closed-book height')+' in millimetres';
-    image.loading='lazy';
-    Object.assign(image,imageFor(model,prior));
-    const link=document.createElement('a');
-    link.href=image.src;
-    link.download=(difference?slot.leaf+'-minus-'+priorLeaf:slot.leaf+'-height')+'.png';
-    link.title=image.alt;
-    link.append(image);frame.replaceChildren(link);
+    const label=difference?'height difference, '+slot.leaf+' minus '+priorLeaf:'absolute closed-book height';
+    const filename=(difference?slot.leaf+'-minus-'+priorLeaf:slot.leaf+'-height')+'.png';
+    putImage(frame,imageFor(model,prior),slot.page+' · '+label+' in millimetres',filename);
    } catch {
     frame.textContent='Could not load the height grid.';
    }
   }
   async function populate(mode,frames) {
    try {
+    if(isMask(mode)){
+     await populateMasks(mode,frames);
+     return;
+    }
     const index=await SG.load(base+'index.json');
     const order=mode==='warp-diff' ? await previousOrder(index) : null;
     await Promise.all(frames.map(([slot,frame])=>fill(slot,frame,mode,index,order)));
    } catch {
-    for(const [,frame] of frames)frame.textContent='Could not load the closed-book model.';
+    for(const [,frame] of frames)frame.textContent=isMask(mode)?'Could not load the masks.':'Could not load the closed-book model.';
    }
   }
   function show(mode) {
@@ -131,7 +171,7 @@ const WarpMaps = (() => {
    for(const slot of slots){
     const visible=slot.frame||slot.original;
     if(mode){
-     slot.frame=document.createElement('div');slot.frame.className='warp-frame';
+     slot.frame=document.createElement('div');slot.frame.className='map-frame';
      slot.frame.textContent='Loading…';
      visible.replaceWith(slot.frame);
      frames.push([slot,slot.frame]);
@@ -144,6 +184,6 @@ const WarpMaps = (() => {
   }
   return {show,get mode(){return current;}};
  }
- return {createView,isWarp,predecessors,heightAt,paint};
+ return {createView,isMap,renderKey,predecessors,heightAt,paint};
 })();
-if (typeof module!=='undefined') module.exports=WarpMaps;
+if (typeof module!=='undefined') module.exports=AtlasMaps;

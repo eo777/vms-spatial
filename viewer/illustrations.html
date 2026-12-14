@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="darkreader-lock">
+<title>vms-spatial · Illustrations</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="illustrations.css">
+<script src="site_nav.js" defer></script>
+<script src="illustrations.js" defer></script>
+</head><body>
+<nav class="site-nav"></nav>
+<main>
+<header class="illustration-heading">
+<h1>Illustrations</h1>
+<select id="preset" aria-label="Comparison">
+<option value="bifolia">f4–5 / f20–21</option>
+<option value="earlier18">18-panel comparison</option>
+<option value="earlier12">12-panel comparison</option>
+<option value="foreedge">Fore-edge group</option>
+<option value="head">Head-crease group</option>
+<option value="custom">Custom rows</option>
+</select>
+<div class="exports">
+<button id="download" disabled>Download JPG</button>
+<button id="recipe" disabled>Save layout</button>
+</div>
+</header>
+<details id="catalogue">
+<summary>Browse all illustrations <span id="coverage"></span></summary>
+<div class="browse">
+<label>Find <input id="filter" type="search" placeholder="Folio, quire or bifolium"></label>
+<label>Review <select id="review">
+<option value="all">All</option><option value="reviewed_legacy">Earlier reviewed</option>
+<option value="reviewed_revision">Revised</option><option value="screened_envelope">Screened</option>
+</select></label>
+<span>Select a folio to add it to the last row.</span>
+</div>
+<div id="cards"></div>
+</details>
+<form id="editor">
+<label for="rows">Folios<br><span>One row per line</span></label>
+<textarea id="rows" rows="2" spellcheck="false">f4r f4v f5r f5v
+f20r f20v f21r f21v</textarea>
+<button id="render" disabled>Show</button>
+<output id="status" role="status">Loading illustrations…</output>
+</form>
+<div id="figure"><canvas id="comparison" hidden></canvas></div>
+<details class="notes">
+<summary>About the masks and scale</summary>
+<p>These cutouts retain selected drawing and paint pixels from Yale’s photographs. The comparison preserves each photograph’s orientation and uses the same nominal scale for every panel. Pale strokes may be missing, and nearby text or stains may remain. Each foldout panel has its own registration.</p>
+<p>The JPG export fits below 980 KB. Save layout records the folio order, placement, nominal scale and mask checksums. The address also saves the rows.</p>
+<a href="../docs/ILLUSTRATION_MASKS.md">Mask documentation</a> · <a href="../data/manuscript/illustration_masks/index.json">Catalogue data</a>
+</details>
+</main>
+<footer>Images derived from Beinecke MS 408, <a href="https://collections.library.yale.edu/catalog/2002046">Beinecke Rare Book and Manuscript Library, Yale University</a>.</footer>
+</body></html>

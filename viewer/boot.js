@@ -9,6 +9,11 @@
  let controller=null,layout=null,index=null,data=null,bundleKey='',job=0;
  new MutationObserver(()=>{summary.title=summary.textContent;}).observe(summary,{childList:true});   // the full text when it is cut short
  const pageDisplay=SG_HEATMAP_PAGE.create({atlas,onChange:()=>controller?.onDisplayChange()});
+ const reading=atlas.querySelector('.reading');
+ function showKey(){
+  if(reading.open && data?.spatialReview)AtlasMaps.renderKey($('classifierKey'));
+ }
+ reading.addEventListener('toggle',showKey);
  function save(){SG.setHash({...SG.hash(),bundle:bundleKey,order:orderSel.value});}
  async function loadBundle(key){
   const entry=index.bundles.find(b=>b.key===key)||index.bundles[0];
@@ -24,6 +29,7 @@
   pageDisplay.expand(null);
   host.innerHTML=VMS_ATLAS.render(data,layout,ORDERS[orderSel.value]||ORDERS.path1);
   controller=VMS_HEATMAP.mount({atlas,data,layout,pageDisplay});
+  showKey();
   document.title='vms-spatial · Atlas · '+bundleKey;
   stateNote();
   save();

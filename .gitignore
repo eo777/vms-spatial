@@ -5,6 +5,8 @@ scores.csv
 outputs/
 *.png
 !data/manuscript/physical/objects/*.png
+!data/manuscript/atlas_masks/*/*.png
+!data/manuscript/illustration_masks/*/*.png
 !docs/*.png
 # python
 __pycache__/

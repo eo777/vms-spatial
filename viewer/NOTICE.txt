@@ -13,3 +13,8 @@ This atlas is a derived visualization. It uses original word rectangles,
 with colors added from the study's trailing 100-token diversity scores.
 No manuscript scan images are included. Coordinates were not inferred.
 Provenance and alignment coverage are recorded in metrics.json.
+
+The classifier and stain maps and the isolated illustration pixels come
+from Beinecke MS 408, Beinecke Rare Book and Manuscript Library, Yale
+University. Original photographs and attribution are available at
+https://collections.library.yale.edu/catalog/2002046.

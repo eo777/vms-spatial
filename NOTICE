@@ -36,3 +36,8 @@ by Yale University Library's digital collections under the IIIF Image API
 them into a cache outside the repository on request. The physical data
 collection distributes derived binary masks, geometry and attributed
 observations. Each photograph is identified by its source and checksum.
+
+The atlas also distributes derived material classifications, stained-area
+maps and transparent Herbal illustration cutouts made from those Beinecke
+MS 408 photographs. The illustration catalogue records the source image,
+checksum, coordinate transforms and review status for each panel.

@@ -6,7 +6,7 @@
 </head><body class="heatmap-page"><nav class="site-nav"></nav>
 <main class="heatmap-atlas">
 <header class="atlas-top"><div class="atlas-heading"><h1>Atlas</h1>
-<label class="view-choice">View <select id="colorMode"><option value="none">Boxes only</option><optgroup label="Closed-book warp" id="warpModes"><option value="warp">Warp height</option><option value="warp-diff">Warp difference</option></optgroup><option value="mattr">MATTR (window diversity)</option><option value="repeat">Repeated spellings</option><option value="overlay">MATTR + repeat outlines</option><option value="impact">Word repetition impact</option><option value="change">Step change</option><option value="minedit">Minimum source edit distance</option><option value="candidates">Copy/edit source candidates</option><option value="components">Component diversity</option><option value="h1">Glyph H1</option><option value="h2">Glyph H2 (conditional)</option><option value="js">Component JS distance</option></select></label>
+<label class="view-choice">View <select id="colorMode"><option value="none">Boxes only</option><optgroup label="Page maps" id="pageMapModes"><option value="classifier">Classifier mask</option><option value="stain">Stain mask</option><option value="warp">Warp height</option><option value="warp-diff">Warp difference</option></optgroup><option value="mattr">MATTR (window diversity)</option><option value="repeat">Repeated spellings</option><option value="overlay">MATTR + repeat outlines</option><option value="impact">Word repetition impact</option><option value="change">Step change</option><option value="minedit">Minimum source edit distance</option><option value="candidates">Copy/edit source candidates</option><option value="components">Component diversity</option><option value="h1">Glyph H1</option><option value="h2">Glyph H2 (conditional)</option><option value="js">Component JS distance</option></select></label>
 </div>
 <details class="atlas-settings"><summary>Settings</summary>
 <div class="controls">
@@ -44,10 +44,13 @@
 </div>
 </details>
 <details class="reading"><summary>How to read the measures</summary>
-<div id="atlasWarpLegend" hidden>
+<div id="atlasMapLegend" hidden>
+<p><b>Classifier mask.</b> Colours show the final material labels from the RGB classifier. Show-through and transfer are estimates. The masks follow the orientation of the photograph.</p>
+<div class="mask-key" id="classifierKey"></div>
+<p><b>Stain mask.</b> Pink marks the estimated stained area. Red marks a sharp tide line and yellow a gradual boundary. The stain study measured the first panel of each foldout. On f101 the two panels share one frame, with hatching over the unmeasured panel. Select a map to download its PNG.</p>
 <p><b>Closed-book warp.</b> Warp height is displacement from the model’s reference plane. Warp difference subtracts the preceding physical leaf at the same distance from the fold and head. Recto and verso share a leaf surface. The fold is at left and the head at top.</p>
 <div class="warp-scale" aria-label="Signed height in millimetres"><span>−6 mm</span><span>0</span><span>+6 mm</span></div>
-<p>Blue points toward the front cover and red toward the back. Colour saturates at ±6 mm. Contours are spaced 0.5 mm apart from −3 to +3 mm. Hatching marks areas outside the shared grid. Select a map to download its PNG. <a href="img/leaf_model_preview.jpg">Original study figure</a></p>
+<p>Blue points toward the front cover and red toward the back. Colour saturates at ±6 mm. Contours are spaced 0.5 mm apart from −3 to +3 mm. Hatching marks areas outside the shared grid. <a href="img/leaf_model_preview.jpg">Original study figure</a></p>
 <p><b>Page edges and damage.</b> Teal traces the modeled boundary. Green marks supported spans, dotted for provisional support. Gold marks uncertainty. Purple locates marks. Grey outlines a review window.</p>
 </div>
 <div class="repeat-legend" id="repeatLegend" hidden><span class="single-key">Single occurrence</span><span class="repeat-key">Repeated spelling</span><span class="mixed-key">Shared box: both</span><span>Outlined = clicked word</span></div>

@@ -1,12 +1,22 @@
 # Herbal illustration masks
 
-The reusable catalogue is at `research/bifolium_drift_20261030/msi_parchment/illustration_masks/index.json` in the Voynich workspace. It covers all 125 physical faces / 129 panels in `herbal_inventory.json` (the Herbal inventory, including foldouts). Forty masks from the earlier illustration comparisons are preserved byte-for-byte; 89 additional panels have classifier masks with visually screened artwork selections.
+The [Illustrations tab](https://eo777.github.io/vms-spatial/viewer/illustrations.html) uses the portable catalogue in `data/manuscript/illustration_masks/index.json`. It covers 125 physical faces and 129 Herbal panels, including foldouts. The current catalogue contains 39 earlier masks, the corrected f4r and 89 screened additions.
 
-The existing Parchment tools app has an **Illustrations** tab at `msi_parchment/regional_sampling/illustrations.html`. Enter folios separated by spaces, one comparison row per line. It preserves original handedness and common nominal physical scale. It exports a JPEG below 980,000 bytes and a reusable layout JSON. The hash URL also saves the rows. The catalogue browser downloads masks, outlines and transparent cutouts individually.
+Enter folios separated by spaces, one comparison row per line. Select **Show** to update the image and link. The comparison preserves the original photograph orientation and common nominal physical scale. Export a JPEG below 980,000 bytes or save the layout as JSON. **Browse all illustrations** provides individual mask, outline and transparent cutout downloads. The presets and saved row links follow the local Parchment tools app.
+
+## Atlas masks
+
+Choose [Classifier mask](https://eo777.github.io/vms-spatial/viewer/#colors=classifier) or [Stain mask](https://eo777.github.io/vms-spatial/viewer/#colors=stain) under **View**. Both replace the word boxes in the existing page frame. **How to read the measures** contains the colour key. Select an image to download its indexed PNG.
+
+The 219 classified panels map to 217 atlas pages. The RGB classifier estimates ink, paint, parchment and other material classes. Its transfer and show-through labels are candidates. Stain maps show the separately estimated stained area and gradual or sharp tide lines for 197 first panels. Each map uses the study’s saved panel frame. The atlas reflects versos back to photograph orientation. The two f101 panels share a frame with a divider, and hatching indicates the unassessed outer panel in the stain view. Missing maps are marked in place.
+
+The palette indices, panel IDs and source checksums are recorded in `data/manuscript/atlas_masks/index.json`. Classifier PNG indices preserve the final material codes. The stain display uses the study’s stained region, tide-line scores and outline. Its boundary colours take precedence over the area fill.
+
+Run `python publish/import_masks.py --study <msi_parchment>` from the toolkit to refresh both catalogues from the saved study products. The importer reads the final RGB labels and the reviewed Herbal catalogue, verifies the artwork checksums and writes content-addressed files. The publisher includes only the files referenced by the active indices and verifies their hashes. The two catalogues are snapshots of those products. After revising the classifier or artwork masks, rebuild their study products before importing again.
 
 ## Python
 
-Install the toolkit's `images` extra for image operations. The catalogue is discovered inside this workspace; in a separate checkout, pass its directory or set `VMS_ILLUSTRATION_MASKS`. The saved library can be consumed without the temporary classifier cache.
+Install the toolkit's `images` extra for image operations. The library discovers the research catalogue in the original workspace and the portable catalogue in a standalone clone. To choose another copy, pass its directory or set `VMS_ILLUSTRATION_MASKS`. To regenerate cutouts from the portable catalogue, supply `source_root` containing the named photographs with the recorded checksums.
 
 ```python
 from vmsspatial.illustration_masks import IllustrationLibrary
@@ -42,7 +52,9 @@ python -m vmsspatial.illustration_masks regenerate f5r --out f5r.png
 - These are **recorded photograph** coordinates. The text toolkit normally uses a flattened frame; transform text back through its explicit registration/warp before comparing. `contains_source_points` rejects `warp='flat'`.
 - `reviewed_legacy` means the existing saved mask was preserved, not that every pixel is ground truth. `screened_envelope` means original and cutout were visually compared and selection corrections saved; it does not mean a pixel-by-pixel hand tracing. Pale stems, brown roots, text touching artwork and edge remnants can still require local review. Consult the source/cutout sheets before fine shape or area conclusions.
 
-## Files and regeneration
+## Research workspace files and regeneration
+
+The complete study catalogue and review history live under `research/bifolium_drift_20261030/msi_parchment/illustration_masks/` in the research workspace. The following paths refer to that directory.
 
 `masks/` is authoritative; `cutouts/` is the ready-to-use derivative; `outlines/` is compressed spatial data. `index.json` records hashes, source paths, classifier provenance, construction and prior comparison recipes. `browser.json` is a compact derivative. `reviews/` contains the source/cutout pairs for the new panels. `verification.json` records exact regeneration and transform checks.
 

@@ -22,6 +22,14 @@ class Collect(unittest.TestCase):
         self.assertGreater(len(optional), 200)                                   # the 225 XML pages, the study files, the scans
         self.assertFalse(optional & set(files), sorted(optional & set(files))[:5])
         self.assertNotIn('publish_manifest.json', files)
+        for folder, group, keys in [('atlas_masks', 'pages', ('classifier', 'stain')),
+                                    ('illustration_masks', 'assets', ('mask', 'outlines', 'cutout'))]:
+            prefix = 'data/manuscript/' + folder + '/'
+            catalogue = P.json.loads(files[prefix + 'index.json'])
+            for entry in catalogue[group].values():
+                for key in keys:
+                    if key in entry:
+                        self.assertEqual(P.sha256(files[prefix + entry[key]['path']]), entry[key]['sha256'])
 
     def test_no_local_paths_and_required_files(self):
         files = P.collect(P.config())

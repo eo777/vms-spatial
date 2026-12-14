@@ -34,6 +34,11 @@ class IllustrationLibrary:
             for root in Path(__file__).resolve().parents:
                 candidate=root/'research/bifolium_drift_20261030/msi_parchment/illustration_masks/index.json'
                 if candidate.exists():path=candidate;break
+        if path is None:
+            from .paths import data_dir
+            bundled = data_dir() / 'manuscript/illustration_masks/index.json'
+            if bundled.is_file():
+                path = bundled
         if path is None:raise IllustrationDataError('Pass the illustration_masks directory or set VMS_ILLUSTRATION_MASKS')
         path=Path(path);path=path/'index.json' if path.is_dir() else path
         self.path=path;self.directory=path.parent;self.verify=verify

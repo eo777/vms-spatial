@@ -25,6 +25,7 @@ import gzip
 import hashlib
 import json
 import posixpath
+import re
 import subprocess
 import sys
 import tempfile
@@ -67,6 +68,35 @@ def optional_data_paths() -> set:
     return {'data/' + e['key'] for e in m['files'] if e.get('optional')}
 
 
+def collect_masks(files, prefix, schema, group, kinds):
+    """Only ship objects named and hashed by the active portable catalogue."""
+    root = TOOLKIT / prefix
+    try:
+        raw = (root / 'index.json').read_bytes()
+        catalogue = json.loads(raw)
+        if catalogue['schema'] != schema or not catalogue[group]:
+            raise ValueError('missing entries or unknown schema')
+        for page, entry in catalogue[group].items():
+            for kind in kinds:
+                if kind == 'stain' and kind not in entry:
+                    if any('region' in catalogue['sources'][uid] for uid in entry['panels']):
+                        raise ValueError(f'{page}: missing stain map')
+                    continue
+                asset = entry[kind]
+                extension = 'json.gz' if kind == 'outlines' else 'png'
+                ref = asset['path']
+                checksum = asset['sha256']
+                if not re.fullmatch('[0-9a-f]{64}', checksum) or ref != f'{kind}/{checksum}.{extension}':
+                    raise ValueError(f'{page}: invalid {kind} reference')
+                content = (root / ref).read_bytes()
+                if sha256(content) != checksum:
+                    raise ValueError(f'{page}: changed {kind} asset')
+                files[prefix + ref] = content
+        files[prefix + 'index.json'] = raw
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        raise PublishError(f'Incomplete {prefix} collection: {error}') from error
+
+
 def collect(cfg) -> dict:
     """site path -> bytes of every file to publish."""
     files = {}
@@ -83,11 +113,15 @@ def collect(cfg) -> dict:
     files[physical_prefix + 'index.json'] = index_bytes
     for ref in assets:
         files[physical_prefix + ref] = (root / ref).read_bytes()
+    atlas_prefix = 'data/manuscript/atlas_masks/'
+    art_prefix = 'data/manuscript/illustration_masks/'
+    collect_masks(files, atlas_prefix, 'voynich.atlas-masks/1', 'pages', ('classifier', 'stain'))
+    collect_masks(files, art_prefix, 'voynich.illustration-masks/1', 'assets', ('mask', 'cutout', 'outlines'))
     for p in sorted(TOOLKIT.rglob('*')):
         if not p.is_file():
             continue
         rel = p.relative_to(TOOLKIT).as_posix()
-        if rel.startswith(('.git/', physical_prefix)) or rel in (VERSION, MANIFEST, ATTRIBUTES) or excluded(rel, cfg) or rel in optional:
+        if rel.startswith(('.git/', physical_prefix, atlas_prefix, art_prefix)) or rel in (VERSION, MANIFEST, ATTRIBUTES) or excluded(rel, cfg) or rel in optional:
             continue
         files[rel] = p.read_bytes()
     registry = 'vmsspatial/resources/data_manifest.json'

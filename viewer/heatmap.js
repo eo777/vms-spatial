@@ -40,12 +40,12 @@ function mount({atlas,data,layout,pageDisplay}){
   button.setAttribute('aria-label','Expand '+page);button.setAttribute('aria-expanded','false');button.title='Expand '+page;
   on(button,'click',()=>showPage(expandedPage===figure?null:figure));cap.append(button);
  }
- const warp=WarpMaps.createView(pageFigures);
- const warpModes=document.getElementById('warpModes');
- warpModes.disabled=warpModes.hidden=!data.spatialReview;
- document.getElementById('atlasWarpLegend').hidden=!data.spatialReview;
- const showingWarp=()=>WarpMaps.isWarp(colors.value);
- const displayFigure=()=>showingWarp()||warp.mode ? null : expandedPage;
+ const pageMap=AtlasMaps.createView(pageFigures);
+ const pageMapModes=document.getElementById('pageMapModes');
+ pageMapModes.disabled=pageMapModes.hidden=!data.spatialReview;
+ document.getElementById('atlasMapLegend').hidden=!data.spatialReview;
+ const showingMap=()=>AtlasMaps.isMap(colors.value);
+ const displayFigure=()=>showingMap()||pageMap.mode ? null : expandedPage;
  const segmentsOf=row=>row.dataset.ranges?row.dataset.ranges.split(',').filter(Boolean).map(r=>r.split('-').map(Number)):[];
  const pagesOf=row=>row.dataset.pages.split(',');
  // opening a page and going back lay the whole atlas out again
@@ -73,7 +73,7 @@ function mount({atlas,data,layout,pageDisplay}){
  }
  const copyView=()=>['minedit','candidates'].includes(colorMode);
  const external=()=>colorMode.startsWith('m:'),measureOf=()=>external()?data.measures?.[colorMode.slice(2)]:null;
- const plain=()=>colorMode==='none'||WarpMaps.isWarp(colorMode),spatial=()=>!plain()&&!external()&&mode==='spatial',components=()=>['components','h1','h2','js'].includes(colorMode),advanced=()=>!plain()&&!external()&&(spatial()||components());
+ const plain=()=>colorMode==='none'||AtlasMaps.isMap(colorMode),spatial=()=>!plain()&&!external()&&mode==='spatial',components=()=>['components','h1','h2','js'].includes(colorMode),advanced=()=>!plain()&&!external()&&(spatial()||components());
  function externalColor(value){const m=measureOf(),f=SG_HEATMAP.measureFraction(value,domainOf(colorMode.slice(2)),m?.kind);return Number.isFinite(f)?paintColor(.5+.5*f):'var(--line2)';}
  function externalText(i){const m=measureOf(),v=m?m.values[i]:NaN;return Number.isFinite(v)?v.toFixed(m.digits??2)+(m.unit?' '+m.unit:''):'no value';}
  // the orientation record of a token's line (vmsspatial.orientation), for the tooltip and the notes
@@ -269,7 +269,7 @@ function mount({atlas,data,layout,pageDisplay}){
  }
  function instructions(){
   configVisibility();
-  caption.hidden=showingWarp();document.getElementById('stateNote').hidden=showingWarp();
+  caption.hidden=showingMap();document.getElementById('stateNote').hidden=showingMap();
   size.setAttribute('aria-label',spatial()?'Source cap words':'Window words');
   if(plain()){
    for(const id of ['repeatLegend','impactLegend','changeLegend','heatmapLegend'])document.getElementById(id).hidden=true;
@@ -348,7 +348,7 @@ function mount({atlas,data,layout,pageDisplay}){
   note.hidden=!t;if(t)note.innerHTML=SG.esc(SG_REVIEW.note(data,pos))+' <a href="alignment.html#page='+encodeURIComponent(t.page)+'&token='+encodeURIComponent(t.id)+'">Inspect original boxes and transcription</a>';
  }
  function select(box,pos,toggle=true){
-  if(showingWarp()||!rolling||atlas.hasAttribute('aria-busy'))return;
+  if(showingMap()||!rolling||atlas.hasAttribute('aria-busy'))return;
   if(advanced()){selectAdvanced(box,pos,toggle);return;}
   const indices=byBox.get(box).indices;
   if(toggle&&indices.includes(selected)){restore();return;}
@@ -519,19 +519,19 @@ function mount({atlas,data,layout,pageDisplay}){
   readControls();setBusy('Updating colors');
   try{
    await SG.nextPaint();if(ticket!==revision||destroyed)return;       // not a bare animation frame: that runs before the paint, and the indicator would never show
-   if(showingWarp()){
+   if(showingMap()){
     if(selected>=0)restore();
     pageDisplay.expand(null);
-    atlas.dataset.warp=colorMode;pendingLine=null;
+    atlas.dataset.pageMap=colorMode;pendingLine=null;
     paintRowMeans();instructions();saveHash();
-    await warp.show(colorMode);
+    await pageMap.show(colorMode);
     if(ticket===revision&&!destroyed)document.dispatchEvent(new CustomEvent('heatmap:updated'));
     return;
    }
-   if(warp.mode){
-    warp.show(null);pageDisplay.placeRows();pageDisplay.expand(expandedPage);
+   if(pageMap.mode){
+    pageMap.show(null);pageDisplay.placeRows();pageDisplay.expand(expandedPage);
    }
-   delete atlas.dataset.warp;
+   delete atlas.dataset.pageMap;
    if(advanced()){
     const key=JSON.stringify([width,mode,sourceOptions,copyView()]);
     if(key!==sourceKey){
@@ -562,7 +562,7 @@ function mount({atlas,data,layout,pageDisplay}){
   direction.value=['backward','forward','centered','spatial'].includes(h.direction)?h.direction:'backward';
   const builtIn=['none','mattr','repeat','overlay','impact','change','components','h1','h2','js','minedit','candidates'];
   const asked=h.colors&&h.colors.startsWith('m:')?data.measures?.[h.colors.slice(2)]:null;
-  colors.value=builtIn.includes(h.colors)||(data.spatialReview&&WarpMaps.isWarp(h.colors))||(asked&&asked.menu!==false)?h.colors:'none';
+  colors.value=builtIn.includes(h.colors)||(data.spatialReview&&AtlasMaps.isMap(h.colors))||(asked&&asked.menu!==false)?h.colors:'none';
   editLimit.value=['0','1','2','3'].includes(h.edits)?h.edits:'1';candidateUnit.value=h.count==='Occurrences'?'Occurrences':'Types';
   leftReach.value=h.left??3;aboveDepth.value=h.depth??8;coneAngle.value=h.angle??45;sourceWeight.value=['uniform','edge'].includes(h.weight)?h.weight:'distance';targetMode.value=h.target==='cursor'?'cursor':'box';
   pageDisplay.readHash(h);pendingLine=h.line!=null&&h.line!==''?h.line:null;
@@ -600,7 +600,7 @@ function mount({atlas,data,layout,pageDisplay}){
   if(g&&g.status==='detected')entry.box.classList.add('detected-box');
  }
  pageDisplay.setData(data);
- delete atlas.dataset.warp;
+ delete atlas.dataset.pageMap;
  fromHash();visibility();summary.textContent='Calculating…';setBusy('Loading');
  const ready=update();
  return {
