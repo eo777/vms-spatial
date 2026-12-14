@@ -3,6 +3,22 @@ const test=require('node:test'),assert=require('node:assert/strict');
 const {presets,rowsFor,arrange}=require('../illustrations.js');
 const library=require('../../data/manuscript/illustration_masks/index.json');
 const maps=require('../../data/manuscript/atlas_masks/index.json');
+const fs=require('node:fs'),zlib=require('node:zlib');
+const layout=JSON.parse(zlib.gunzipSync(fs.readFileSync(require.resolve('../data/layout.json.gz'))));
+
+test('gallery includes every illustration exactly once in each Atlas order',()=>{
+ const nodes=new Map(layout.nodes.map(n=>[n.id,n.pages]));
+ const included=p=>Object.hasOwn(library.assets,p);
+ assert.deepEqual(library.orders.manuscript,layout.folio_pages.filter(included));
+ assert.deepEqual(library.orders.golf,layout.orders.path1.flatMap(n=>nodes.get(n)).filter(included));
+ for(const order of Object.values(library.orders)){
+  assert.deepEqual([...order].sort(),Object.keys(library.assets).sort());
+ }
+ for(const item of Object.values(library.assets)){
+  assert.equal(item.preview.path,'preview/'+item.preview.sha256+'.webp');
+  assert.notEqual(item.preview.path,item.cutout.path);
+ }
+});
 
 test('all comparison presets use catalogue panels, original scale and contained placements',()=>{
  for(const text of Object.values(presets)){
@@ -31,4 +47,20 @@ test('panel mapping accounts for f101 and for unmeasured outer panels',()=>{
  assert.ok(maps.pages.f90v1.stain);
  const panels=Object.values(maps.pages).flatMap(entry=>entry.panels);
  assert.deepEqual(panels.sort(),Object.keys(maps.sources).sort());
+});
+
+test('Rosettes has both masks on each outer page and a single unfolded inside',()=>{
+ const outside=['f85r1','f85r2','f86v3','f86v4','f86v5','f86v6'];
+ const inside=['f85v1','f85v2','f86r3','f86r4','f86r5','f86r6'];
+ const faces=page=>maps.pages[page].panels.map(uid=>maps.sources[uid].folio);
+ assert.deepEqual(faces('fRos').sort(),inside);
+ for(const page of outside){
+  assert.deepEqual(faces(page),[page]);
+ }
+ for(const page of [...outside,'fRos']){
+  const row=maps.pages[page];
+  assert.ok(row.classifier&&row.stain&&maps.rosettes.captures[row.capture]);
+  assert.notEqual(row.classifier.sha256,row.stain.sha256);
+ }
+ for(const face of inside)assert.equal(maps.pages[face],undefined);
 });

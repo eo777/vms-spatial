@@ -1,7 +1,10 @@
-.illustration-heading,.exports,#editor,.browse{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
-.illustration-heading{padding:12px 0;border-bottom:1px solid var(--line)}
-.illustration-heading h1{margin:0}
-.exports{margin-left:auto}
+.illustration-heading,.toolbar,.exports,#editor,.browse{display:flex;align-items:center;flex-wrap:wrap;gap:8px 12px}
+.illustration-heading{padding:14px 0}
+.illustration-heading h1{margin:0 auto 0 0}
+#coverage{font-weight:500;letter-spacing:0;vertical-align:middle}
+.exports,#detail form{margin-left:auto}
+#tools{border-top:1px solid var(--line)}
+#tools .toolbar,.browse{padding:12px 0}
 main{font-size:13px}
 summary{width:fit-content;cursor:pointer;font-weight:600;padding:10px 0}
 #coverage,.browse span,#editor label span,#status,.notes p{color:var(--ink2);font-size:12px}
@@ -11,21 +14,30 @@ summary{width:fit-content;cursor:pointer;font-weight:600;padding:10px 0}
 #figure{overflow:auto;background:white}
 canvas{display:block;max-width:100%;height:auto;margin:auto}
 canvas[hidden]{display:none}
-.browse{margin:0 0 12px}
-#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;margin:0 0 15px;max-height:56vh;overflow:auto;scrollbar-gutter:stable}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:14px;margin-bottom:15px}
 #cards article{min-width:0}
-#cards button{width:100%;color:#242c2a;background:white;font-weight:600;border:1px solid var(--line2);border-radius:3px}
-#cards button:hover{border-color:var(--accent)}
-#cards img{display:block;object-fit:contain;height:176px;width:100%;margin:6px 0}
-#cards small{font-size:11px;color:var(--ink2)}
-#cards .links{display:flex;gap:10px;font-size:12px}
+#cards button{display:block;width:100%;padding:0;overflow:hidden;color:var(--ink);background:var(--surface);border:1px solid var(--line2);border-radius:6px;text-align:left}
+#cards button:hover{border-color:var(--accent);box-shadow:var(--shadow)}
+#cards img{display:block;object-fit:contain;aspect-ratio:5/6;width:100%;padding:12px;background:white}
+#cards .caption{display:flex;align-items:baseline;justify-content:space-between;border-top:1px solid var(--line);padding:8px 12px;font-weight:650;font-size:14px}
+#cards small,#reviewLabel{font-size:12px;color:var(--ink2);font-weight:400}
+#detail{background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:0;width:fit-content;max-width:94vw}
+#detail::backdrop{background:rgb(0 0 0 / 55%)}
+#detail .toolbar,#detail .links{padding:10px 14px}
+#detail strong{font-size:16px}
+#detail .links{display:flex;gap:20px}
+#full{display:block;width:auto;max-width:90vw;max-height:72vh;min-width:min(300px,85vw);object-fit:contain;background:white;margin:auto}
 .notes p{max-width:76ch;margin-top:0}
 @media(max-width:650px){
  .illustration-heading h1{font-size:22px}
  .exports{margin:0}
- .illustration-heading select{max-width:47%}
+ .illustration-heading{gap:8px}
+ .illustration-heading select{min-width:0}
  #editor textarea{min-width:0;flex-basis:100px}
  #editor label span{display:none}
- #cards{grid-template-columns:repeat(2,minmax(0,1fr))}
- #cards img{height:130px}
+ #cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ #cards img{padding:7px}
+ #cards .caption{padding:6px 8px;font-size:13px}
+ #cards small{font-size:11px}
 }
+@media(max-width:415px){.illustration-heading h1{width:100%} .illustration-heading select{flex:1}}

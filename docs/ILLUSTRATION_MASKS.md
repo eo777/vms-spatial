@@ -2,17 +2,29 @@
 
 The [Illustrations tab](https://eo777.github.io/vms-spatial/viewer/illustrations.html) uses the portable catalogue in `data/manuscript/illustration_masks/index.json`. It covers 125 physical faces and 129 Herbal panels, including foldouts. The current catalogue contains 39 earlier masks, the corrected f4r and 89 screened additions.
 
-Enter folios separated by spaces, one comparison row per line. Select **Show** to update the image and link. The comparison preserves the original photograph orientation and common nominal physical scale. Export a JPEG below 980,000 bytes or save the layout as JSON. **Browse all illustrations** provides individual mask, outline and transparent cutout downloads. The presets and saved row links follow the local Parchment tools app.
+All 129 cards appear in manuscript page order by default. [Golf order](https://eo777.github.io/vms-spatial/viewer/illustrations.html#order=golf) follows the atlas’s Golf 2.1 Path 1 sequence of bifolia, preserving the pages within each bifolium. Both sequences are stored in the catalogue’s `orders` field. Card previews fit the available space. Select a card for the full cutout and individual mask, outline and transparent image downloads.
+
+Choose **Compare** for the original photograph orientation at a common nominal physical scale. Enter folios separated by spaces, one comparison row per line, or select cards to add to the last row. Select **Show** to update the image and link. Sorting the cards keeps comparison rows intact. Export a JPEG below 980,000 bytes or save the layout as JSON. The presets and saved row links follow the local Parchment tools app.
 
 ## Atlas masks
 
 Choose [Classifier mask](https://eo777.github.io/vms-spatial/viewer/#colors=classifier) or [Stain mask](https://eo777.github.io/vms-spatial/viewer/#colors=stain) under **View**. Both replace the word boxes in the existing page frame. **How to read the measures** contains the colour key. Select an image to download its indexed PNG.
 
-The 219 classified panels map to 217 atlas pages. The RGB classifier estimates ink, paint, parchment and other material classes. Its transfer and show-through labels are candidates. Stain maps show the separately estimated stained area and gradual or sharp tide lines for 197 first panels. Each map uses the study’s saved panel frame. The atlas reflects versos back to photograph orientation. The two f101 panels share a frame with a divider, and hatching indicates the unassessed outer panel in the stain view. Missing maps are marked in place.
+The 231 classified panel faces map to 224 atlas pages. The RGB classifier estimates ink, paint, parchment and other material classes. Its transfer and show-through labels are candidates. Stain maps show the separately estimated stained area and gradual or sharp tide lines on 204 atlas pages. The original study measured 197 first panels. These maps use the saved panel frame, with versos reflected back to photograph orientation. The two f101 panels share a frame with a divider, and hatching indicates the unassessed outer panel in the stain view. Missing maps are marked in place.
+
+### Rosettes
+
+The seven additional atlas pages are f85r1, f85r2, f86v3 through f86v6 and the unfolded inside, [fRos classifier](https://eo777.github.io/vms-spatial/viewer/#colors=classifier&expanded=fRos) and [fRos stains](https://eo777.github.io/vms-spatial/viewer/#colors=stain&expanded=fRos). The classifier reads each of the twelve faces in the study’s panel frame, using the original photographs, mapped word rectangles and opposite side. The upper row unfolds vertically and the lower row turns horizontally. The reverse registration found few matches. Show-through and material near creases are particularly uncertain. The pass assumes no closed-book neighbour.
+
+The six inside classifications are projected back onto the unfolded photograph. The stain watershed runs once per photograph, including across internal folds. Shadows and creases can resemble staining. Each page record identifies the capture and its half-open native pixel bounds. Classifier pixels sample every second native pixel and stain pixels every fourth, starting at the upper left of those bounds. Each panel records its native-to-classifier transform.
 
 The palette indices, panel IDs and source checksums are recorded in `data/manuscript/atlas_masks/index.json`. Classifier PNG indices preserve the final material codes. The stain display uses the study’s stained region, tide-line scores and outline. Its boundary colours take precedence over the area fill.
 
-Run `python publish/import_masks.py --study <msi_parchment>` from the toolkit to refresh both catalogues from the saved study products. The importer reads the final RGB labels and the reviewed Herbal catalogue, verifies the artwork checksums and writes content-addressed files. The publisher includes only the files referenced by the active indices and verifies their hashes. The two catalogues are snapshots of those products. After revising the classifier or artwork masks, rebuild their study products before importing again.
+### Rebuild
+
+Run `python publish/import_masks.py --study <msi_parchment>` from the toolkit to refresh both catalogues from the saved study products. The importer checks the artwork, generates small card previews and derives both orders from the atlas layout. The publisher verifies and includes only files referenced by the active indices.
+
+After changing any Rosettes envelope, panel geometry, word boxes or photograph registration, run `python publish/import_masks.py --rebuild-rosettes --study <msi_parchment>`. This refreshes the twelve panel faces together before importing both catalogues. It needs the trusted research checkout with its original RGB scripts, fitted model, Python dependencies and the four photographs listed in `page_edges/atlas.json`. The public release contains the finished masks and adapter. Viewing and downloading the results requires no study files. Updating the other classifier or artwork masks requires regenerating their original study products before importing.
 
 ## Python
 

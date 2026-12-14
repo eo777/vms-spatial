@@ -1,7 +1,8 @@
 """Package the saved RGB panel classifications, stained areas and Herbal artwork.
 
-Run from the research workspace, or pass --study <msi_parchment>. No model
-inference, photo access or changes to the study are needed.
+Run from the research workspace, or pass --study <msi_parchment>. Importing
+saved products needs no model or original photos. --rebuild-rosettes also
+runs the trusted RGB study on the four original photos before importing.
 """
 import argparse
 import gzip
@@ -55,6 +56,25 @@ def write_index(root, index):
     temporary.replace(root / 'index.json')
 
 
+def card_preview(cutout):
+    with Image.open(io.BytesIO(cutout)) as image:
+        image.thumbnail((380, 480), Image.Resampling.LANCZOS)
+        stream = io.BytesIO()
+        image.save(stream, 'WEBP', quality=88)
+        return stream.getvalue()
+
+
+def card_orders(assets):
+    layout = json.loads(gzip.decompress((TOOLKIT / 'viewer/data/layout.json.gz').read_bytes()))
+    nodes = {node['id']: node['pages'] for node in layout['nodes']}
+    orders = dict(manuscript=[p for p in layout['folio_pages'] if p in assets],
+                  golf=[p for node in layout['orders']['path1'] for p in nodes[node] if p in assets])
+    for name, pages in orders.items():
+        if sorted(pages) != sorted(assets):
+            raise ValueError(f'Incomplete or duplicate illustrations in {name} order')
+    return orders
+
+
 def illustrations(study):
     original = study / 'illustration_masks'
     root = DEST / 'illustration_masks'
@@ -79,10 +99,13 @@ def illustrations(study):
                 raise ValueError(f'{name}: {key} disagrees with the reviewed catalogue')
             extension = 'json.gz' if key == 'outlines' else 'png'
             item[key] = {**asset, **store(root, key, content, extension)}
+            if key == 'cutout':
+                item['preview'] = store(root, 'preview', card_preview(content), 'webp')
         index['assets'][name] = item
     panels = [panel for members in index['faces'].values() for panel in members]
     if sorted(panels) != sorted(index['assets']) or len(panels) != index['scope']['panels']:
         raise ValueError('Incomplete illustration catalogue')
+    index['orders'] = card_orders(index['assets'])
     write_index(root, index)
     print(f'{len(panels)} Herbal panels')
 
@@ -153,6 +176,27 @@ def page_png(panels, palette, verso):
     return stream.getvalue()
 
 
+def add_rosettes(study, root, index):
+    folder = study / 'rosettes_masks'
+    data = json.loads((folder / 'index.json').read_bytes())
+    physical = DEST / 'physical'
+    paths = json.loads((physical / 'index.json').read_bytes())['captures']
+    for sid, capture in data['captures'].items():
+        if digest((physical / paths[sid]).read_bytes()) != capture['capture_sha256']:
+            raise ValueError(f'{sid}: geometry changed. Run import_masks.py --rebuild-rosettes.')
+    for page, entry in data['pages'].items():
+        if page in index['pages'] or not re.fullmatch(r'f(?:Ros|85r[12]|86v[3456])', page):
+            raise ValueError(f'Unexpected Rosettes page {page}')
+        for key in ('classifier', 'stain'):
+            content = (folder / f'{page}_{key}.png').read_bytes()
+            if digest(content) != entry[key]:
+                raise ValueError(f'{page}: unexpected {key} mask')
+            entry[key] = store(root, key, content)
+        index['pages'][page] = entry
+    index['sources'].update(data['sources'])
+    index['rosettes'] = dict(model_sha256=data['model_sha256'], captures=data['captures'])
+
+
 def atlas_masks(study):
     labels = study / 'regional_sampling/stain_track/rgb_labels/labels'
     root = DEST / 'atlas_masks'
@@ -176,14 +220,22 @@ def atlas_masks(study):
         index['pages'][page] = entry
     if set(index['sources']) != set(inventory):
         raise ValueError('Atlas mapping omitted classifier panels: ' + str(set(inventory) - index['sources'].keys()))
+    add_rosettes(study, root, index)
     write_index(root, index)
-    print(f"{len(inventory)} classified panels, {len(index['pages'])} atlas pages, "
+    print(f"{len(index['sources'])} classified panels, {len(index['pages'])} atlas pages, "
           f"{sum('stain' in row for row in index['pages'].values())} stain maps")
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--study', type=Path, default=STUDY)
+    parser.add_argument('--rebuild-rosettes', action='store_true',
+                        help='run the local RGB study on f85 and f86 with the current geometry')
     args = parser.parse_args()
+    if args.rebuild_rosettes:
+        import os
+        os.environ.setdefault('OMP_NUM_THREADS', '8')
+        from rosettes_masks import rebuild
+        rebuild(args.study.resolve())
     atlas_masks(args.study)
     illustrations(args.study)

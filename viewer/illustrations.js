@@ -62,9 +62,16 @@ if(typeof document!=='undefined') (async()=>{
  const base='../data/manuscript/illustration_masks/';
  const $=id=>document.getElementById(id);
  const status=$('status'),canvas=$('comparison'),rows=$('rows'),preset=$('preset');
+ const sort=$('order'),tools=$('tools'),compare=$('compare'),detail=$('detail');
  const labels={reviewed_revision:'Revised',reviewed_legacy:'Earlier reviewed',screened_envelope:'Screened'};
  let data,layout,generation=0;
  const pictures=new Map();
+ function saveLink(){
+  const parts=[];
+  if(sort.value==='golf')parts.push('order=golf');
+  if(!tools.hidden&&layout)parts.push('rows='+encodeURIComponent(layout.rows.map(r=>r.join(' ')).join('\n')));
+  history.replaceState(null,'',location.pathname+location.search+(parts.length?'#'+parts.join('&'):''));
+ }
  function message(text,failed=false){
   status.textContent=text;
   status.classList.toggle('error',failed);
@@ -107,7 +114,7 @@ if(typeof document!=='undefined') (async()=>{
    canvas.setAttribute('aria-label','Illustrations by row — '+order.map(r=>r.join(', ')).join(' / '));
    canvas.hidden=false;
    layout=plan;
-   history.replaceState(null,'','#rows='+encodeURIComponent(order.map(r=>r.join(' ')).join('\n')));
+   saveLink();
    $('download').disabled=$('recipe').disabled=false;
    message('');
   }catch(e){
@@ -145,54 +152,76 @@ if(typeof document!=='undefined') (async()=>{
   }catch(e){message(e.message,true);}
   finally{if(token===generation)$('download').disabled=false;}
  }
+ function inspect(item){
+  $('folio').textContent=item.id;
+  $('reviewLabel').textContent=labels[item.status];
+  $('full').alt=item.id+' illustration';
+  $('full').src=base+item.cutout.path;
+  for(const key of ['mask','outlines','cutout']){
+   $(key).href=base+item[key].path;
+   $(key).download=item.id+'-'+key+(key==='outlines'?'.json.gz':'.png');
+  }
+  detail.showModal();
+ }
  function card(item){
   const article=document.createElement('article');
   const button=document.createElement('button');
-  button.textContent=item.id;
+  article.dataset.folio=item.id;
+  button.setAttribute('aria-label',(tools.hidden?'View ':'Add to comparison ')+item.id);
   const image=document.createElement('img');
-  image.loading='lazy';image.alt=item.id+' illustration';image.src=base+item.cutout.path;
-  button.append(image);
+  image.loading='lazy';image.alt='';image.src=base+item.preview.path;
+  const caption=document.createElement('span');
+  caption.className='caption';
+  const sheet=document.createElement('small');
+  sheet.textContent=item.bifolium;
+  caption.append(item.id,sheet);
+  button.append(image,caption);
   button.onclick=()=>{
+   if(tools.hidden){inspect(item);return;}
    rows.value=(rows.value.trimEnd()+' '+item.id).trimStart();
    preset.value='custom';render();
   };
-  const review=document.createElement('small');
-  review.textContent=labels[item.status];
-  const links=document.createElement('div');links.className='links';
-  for(const [label,key] of [['Mask','mask'],['Outline','outlines'],['Cutout','cutout']]){
-   const a=document.createElement('a');
-   a.textContent=label;a.href=base+item[key].path;
-   a.download=item.id+'-'+key+(key==='outlines'?'.json.gz':'.png');
-   links.append(a);
-  }
-  article.append(button,review,links);
+  article.append(button);
   return article;
  }
  function browse(){
   const query=$('filter').value.toLowerCase().trim(),review=$('review').value;
-  const matches=Object.values(data.assets).filter(item=>{
+  const matches=data.orders[sort.value].map(id=>data.assets[id]).filter(item=>{
+   if(tools.hidden)return true;
    const name=[item.id,'quire '+item.quire,item.bifolium].join(' ').toLowerCase();
    return (review==='all'||review===item.status)&&name.includes(query);
   });
   $('cards').replaceChildren(...matches.map(card));
+  $('coverage').textContent=matches.length;
   if(!matches.length)$('cards').textContent='No matching illustrations.';
  }
+ function comparisonMode(open){
+  tools.hidden=!open;
+  compare.setAttribute('aria-expanded',String(open));
+  compare.textContent=open?'Close comparison':'Compare';
+  if(open)render();
+  else{
+   invalidate();canvas.hidden=true;
+   $('filter').value='';$('review').value='all';
+   saveLink();
+  }
+  browse();
+ }
  function restore(){
-  const saved=new URLSearchParams(location.hash.slice(1)).get('rows');
+  const params=new URLSearchParams(location.hash.slice(1)),saved=params.get('rows');
+  sort.value=params.get('order')==='golf'?'golf':'manuscript';
   rows.value=saved||presets.bifolia;
   preset.value=Object.keys(presets).find(k=>presets[k]===rows.value)||'custom';
-  render();
+  comparisonMode(Boolean(saved));
  }
  try{
   const response=await fetch(base+'index.json');
   if(!response.ok)throw Error('Could not load the illustration catalogue.');
   data=await response.json();
-  $('coverage').textContent='('+data.scope.panels+')';
-  $('render').disabled=false;
-  $('catalogue').addEventListener('toggle',()=>{
-   if($('catalogue').open&&!$('cards').childElementCount)browse();
-  });
-  if($('catalogue').open)browse();
+  compare.disabled=sort.disabled=$('render').disabled=false;
+  sort.onchange=()=>{browse();saveLink();};
+  compare.onclick=()=>comparisonMode(tools.hidden);
+  detail.onclick=event=>{if(event.target===detail)detail.close();};
   $('filter').oninput=browse;$('review').onchange=browse;
   rows.oninput=()=>{invalidate();preset.value='custom';};
   $('editor').onsubmit=event=>{event.preventDefault();render();};
@@ -204,5 +233,5 @@ if(typeof document!=='undefined') (async()=>{
   $('recipe').onclick=()=>download(new Blob([JSON.stringify(layout,null,2)],{type:'application/json'}),'herbal_comparison.json');
   window.addEventListener('hashchange',restore);
   restore();
- }catch(error){message(error.message,true);}
+ }catch(error){$('cards').textContent=error.message;}
 })();

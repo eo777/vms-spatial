@@ -1,5 +1,6 @@
 """Tests for publish.py: python publish/test_publish.py (from the toolkit folder)."""
 import sys
+import struct
 import unittest
 from datetime import date
 from pathlib import Path
@@ -23,13 +24,37 @@ class Collect(unittest.TestCase):
         self.assertFalse(optional & set(files), sorted(optional & set(files))[:5])
         self.assertNotIn('publish_manifest.json', files)
         for folder, group, keys in [('atlas_masks', 'pages', ('classifier', 'stain')),
-                                    ('illustration_masks', 'assets', ('mask', 'outlines', 'cutout'))]:
+                                    ('illustration_masks', 'assets', ('mask', 'outlines', 'cutout', 'preview'))]:
             prefix = 'data/manuscript/' + folder + '/'
             catalogue = P.json.loads(files[prefix + 'index.json'])
             for entry in catalogue[group].values():
                 for key in keys:
                     if key in entry:
                         self.assertEqual(P.sha256(files[prefix + entry[key]['path']]), entry[key]['sha256'])
+            if group == 'pages':
+                pages = catalogue[group]
+                for page in ('fRos', 'f85r1', 'f85r2', 'f86v3', 'f86v4', 'f86v5', 'f86v6'):
+                    entry = pages[page]
+                    left, top, right, bottom = entry['native_bounds']
+                    for key, scale in [('classifier', 2), ('stain', 4)]:
+                        image = files[prefix + entry[key]['path']]
+                        w, h, bits, colour = struct.unpack('>IIBB', image[16:26])
+                        self.assertEqual((w*scale, h*scale), (right-left, bottom-top))
+                        self.assertEqual((bits, colour), (4, 3))  # indexed PNG
+            else:
+                for item in catalogue[group].values():
+                    self.assertEqual(files[prefix + item['preview']['path']][8:12], b'WEBP')
+
+    def test_stale_and_missing_rosettes(self):
+        root = P.TOOLKIT / 'data/manuscript'
+        atlas = P.json.loads((root / 'atlas_masks/index.json').read_bytes())
+        paths = P.json.loads((root / 'physical/index.json').read_bytes())['captures']
+        P.check_rosettes(atlas, paths)
+        with self.assertRaisesRegex(P.PublishError, 'rebuild-rosettes'):
+            P.check_rosettes(atlas, {**paths, 'yale:1006231': 'objects/changed.json.gz'})
+        del atlas['pages']['fRos']['stain']
+        with self.assertRaisesRegex(P.PublishError, 'fRos'):
+            P.check_rosettes(atlas, paths)
 
     def test_no_local_paths_and_required_files(self):
         files = P.collect(P.config())

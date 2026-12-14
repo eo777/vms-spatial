@@ -48,6 +48,8 @@ The builder traces the replacement pixels, matches the four previously identifie
 
 An open-page mask does not enter the closed-book surface fit. A revised exterior trace changes only surfaces that consume it. Revised metric dimensions affect the named leaf. Global calibration or grid spacing applies to all modeled leaves. The full build recomputes every leaf and edge-relative sample from its stored inputs.
 
+The Rosettes classifier and stain layers also use the four f85/86 captures. After updating those captures, run `python publish/import_masks.py --rebuild-rosettes` in the authoring checkout. The publisher checks the recorded capture hashes to prevent releasing mismatched masks. See [Rosettes inputs and rebuilds](ILLUSTRATION_MASKS.md#rebuild).
+
 ## Batch revisions and reviewed sides
 
 Keep a revision JSON next to its input files. This creates a batch entry with the correct expected parent and source checksum.

@@ -78,12 +78,12 @@ def collect_masks(files, prefix, schema, group, kinds):
             raise ValueError('missing entries or unknown schema')
         for page, entry in catalogue[group].items():
             for kind in kinds:
-                if kind == 'stain' and kind not in entry:
+                if kind == 'stain' and kind not in entry and 'capture' not in entry:
                     if any('region' in catalogue['sources'][uid] for uid in entry['panels']):
                         raise ValueError(f'{page}: missing stain map')
                     continue
                 asset = entry[kind]
-                extension = 'json.gz' if kind == 'outlines' else 'png'
+                extension = {'outlines': 'json.gz', 'preview': 'webp'}.get(kind, 'png')
                 ref = asset['path']
                 checksum = asset['sha256']
                 if not re.fullmatch('[0-9a-f]{64}', checksum) or ref != f'{kind}/{checksum}.{extension}':
@@ -95,6 +95,21 @@ def collect_masks(files, prefix, schema, group, kinds):
         files[prefix + 'index.json'] = raw
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise PublishError(f'Incomplete {prefix} collection: {error}') from error
+
+
+def check_rosettes(atlas, paths):
+    """Active captures are content addressed, including their native masks."""
+    records = atlas.get('rosettes', {}).get('captures', {})
+    required = {'fRos', 'f85r1', 'f85r2', 'f86v3', 'f86v4', 'f86v5', 'f86v6'}
+    if set(records) != {f'yale:{n}' for n in range(1006228, 1006232)}:
+        raise PublishError('Incomplete Rosettes capture inventory')
+    for page in required:
+        entry = atlas['pages'].get(page, {})
+        if entry.get('capture') not in records or 'stain' not in entry or 'classifier' not in entry:
+            raise PublishError(f'{page}: incomplete Rosettes maps')
+    for sid, record in records.items():
+        if paths.get(sid) != 'objects/' + record['capture_sha256'] + '.json.gz':
+            raise PublishError(f'{sid}: run publish/import_masks.py --rebuild-rosettes')
 
 
 def collect(cfg) -> dict:
@@ -116,7 +131,8 @@ def collect(cfg) -> dict:
     atlas_prefix = 'data/manuscript/atlas_masks/'
     art_prefix = 'data/manuscript/illustration_masks/'
     collect_masks(files, atlas_prefix, 'voynich.atlas-masks/1', 'pages', ('classifier', 'stain'))
-    collect_masks(files, art_prefix, 'voynich.illustration-masks/1', 'assets', ('mask', 'cutout', 'outlines'))
+    collect_masks(files, art_prefix, 'voynich.illustration-masks/1', 'assets', ('mask', 'cutout', 'outlines', 'preview'))
+    check_rosettes(json.loads(files[atlas_prefix + 'index.json']), json.loads(index_bytes)['captures'])
     for p in sorted(TOOLKIT.rglob('*')):
         if not p.is_file():
             continue
